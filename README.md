@@ -20,7 +20,7 @@ tymekgrabowski.pl/
 │   ├── js/app.js       ← Skrypty (nawigacja, plan, gry, panel admina)
 │   └── img/            ← Zdjęcia
 │
-├── alma/index.html     ← Alma 4c: plan, notatki z lekcji, zadania, czat (zakładka „Alma 4c”)
+├── alma/index.html     ← Alma 4c: plan lekcji, notatki, zadania, czat (zakładka „Alma 4c”, zastąpiła stary plan zajęć)
 └── games/
     └── szybowiec.html  ← Symulator lotu szybowca (menu „Graj”)
 ```
@@ -44,7 +44,7 @@ Plan, pomysły i wpisy w Almie zapisują się w `localStorage`, czyli tylko w pr
 | Data | Co się zmieniło |
 |------|----------------|
 | 2026-05-18 | 🎂 Pierwsza wersja — urodzinowy tort z 10 świeczkami! |
-| 2026-12-01 | 🧹 Porządki: CSS, JS i obrazki w `assets/`; nowy plan lekcji; zakładka Alma 4c; symulator szybowca w grach |
+| 2026-12-01 | 🧹 Porządki: CSS, JS i obrazki w `assets/`; zakładka Alma 4c w miejscu starego planu zajęć; symulator szybowca w grach |
 
 ---
 

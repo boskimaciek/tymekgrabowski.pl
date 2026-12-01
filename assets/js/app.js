@@ -251,6 +251,7 @@ function timeToMin(t){
 
 function renderSchedule(){
   const tbody = document.getElementById('schedBody');
+  if(!tbody) return; // plan lekcji jest teraz w zakładce Alma
   tbody.innerHTML='';
 
   // Build unified list of all time-slot rows sorted by time
@@ -353,6 +354,7 @@ function deleteScheduleRow(ri){
 }
 
 function collectSchedule(){
+  if(!document.getElementById('schedBody')) return schedule;
   const rows=document.querySelectorAll('#schedBody tr');
   return Array.from(rows).map(tr=>{
     const tds=tr.querySelectorAll('td');

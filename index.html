@@ -20,9 +20,8 @@
 <!-- NAV -->
 <nav>
   <button class="active" onclick="goTo('home',this)">Home</button>
-  <button onclick="goTo('schedule',this)">Plan & Zajęcia</button>
-  <button onclick="goTo('ideas',this)">Pomysły</button>
   <button onclick="goTo('alma',this)">Alma 4c</button>
+  <button onclick="goTo('ideas',this)">Pomysły</button>
   <button onclick="goTo('play',this)">Graj 💣</button>
 </nav>
 
@@ -86,38 +85,6 @@
     <div class="card card-stat card-stat-1"><div class="big" id="appCount">3</div><div class="stat-label">Aplikacje</div></div>
     <div class="card card-stat card-stat-2"><div class="big" style="color:var(--coral)">∞</div><div class="stat-label">Żarty</div></div>
     <div class="card card-stat card-stat-3"><div class="big" id="ideaCount">4</div><div class="stat-label">Pomysły</div></div>
-  </div>
-</div>
-
-<!-- ═══ SCHEDULE ═══ -->
-<div id="schedule" class="page">
-  <div class="section-wrap">
-    <div class="schedule-header">
-      <div>
-        <div class="section-title">Plan Lekcji</div>
-        <div class="section-sub">// kiedy to się wreszcie skończy</div>
-      </div>
-      <button class="add-row-btn" onclick="addScheduleRow()">+ Dodaj godzinę</button>
-    </div>
-    <table class="schedule-table" id="schedTable">
-      <thead>
-        <tr>
-          <th>Nr</th>
-          <th>Pon</th><th>Wt</th><th>Śr</th><th>Czw</th><th>Pt</th><th>Sb</th><th>Nd</th>
-          <th style="width:30px"></th>
-        </tr>
-      </thead>
-      <tbody id="schedBody"></tbody>
-    </table>
-    <div class="legend">
-      <div class="legend-item"><div class="legend-dot" style="background:var(--sky)"></div>Informatyka</div>
-      <div class="legend-item"><div class="legend-dot" style="background:var(--coral)"></div>WF</div>
-      <div class="legend-item"><div class="legend-dot" style="background:var(--muted)"></div>reszta</div>
-    </div>
-    <!-- add-extra button, visible in edit mode -->
-    <div id="extraAddWrap" style="margin-top:1rem;display:none">
-      <button class="add-row-btn" style="display:inline-block" onclick="addExtra()">+ Dodaj zajęcia</button>
-    </div>
   </div>
 </div>
 
