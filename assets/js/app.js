@@ -98,6 +98,7 @@ function goTo(id, btn){
   document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   btn.classList.add('active');
+  if(id==='alma'){const af=document.getElementById('almaFrame');if(af&&!af.getAttribute('src'))af.setAttribute('src',af.dataset.src);}
   window.scrollTo(0,0);
 }
 
