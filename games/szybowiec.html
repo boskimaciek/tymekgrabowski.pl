@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Symulator lotu szybowca</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* Układ: tytuł, zakładki, scena + panel przyrządów, ściąga pilota. */
+:root{--bg:#eef2f5;--panel:#fff;--ink:#14202b;--mute:#566673;--line:#d3dce3;--lift:#e0592a;--sink:#2f6fd0;--accent:#0b7a75;--accent-ink:#fff;
+--fd:"Barlow Condensed","Arial Narrow",sans-serif;--fb:"IBM Plex Sans",system-ui,sans-serif;--fm:"IBM Plex Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f171d;--panel:#16212a;--ink:#e7eef3;--mute:#9bacb8;--line:#2a3a46;--lift:#ff7a4a;--sink:#6aa2f5;--accent:#35b3ac;--accent-ink:#06201f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f171d;--panel:#16212a;--ink:#e7eef3;--mute:#9bacb8;--line:#2a3a46;--lift:#ff7a4a;--sink:#6aa2f5;--accent:#35b3ac;--accent-ink:#06201f;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--fb)}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 16px 48px}
+h1{font:700 34px/1.05 var(--fd);margin:0 0 4px;letter-spacing:.2px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 16px;max-width:70ch}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab{font:600 14px var(--fb);padding:8px 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sink);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px}
+canvas{display:block;width:100%;height:auto;border-radius:6px}
+#main{aspect-ratio:16/9;background:#bfe0f5}
+.side{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+.card h3{font:700 17px var(--fd);margin:0 0 8px;letter-spacing:.3px;text-transform:uppercase;color:var(--mute)}
+.readouts{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;font:500 13px var(--fm)}
+.readouts span{color:var(--mute);font:12px var(--fb);display:block}
+.readouts b{font-size:17px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.btn{font:600 13px var(--fb);padding:7px 11px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:7px;cursor:pointer;touch-action:manipulation}
+.btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+label.sl{display:block;font-size:13px;margin-top:8px}
+label.sl output{font:500 13px var(--fm);float:right}
+input[type=range]{width:100%;accent-color:var(--accent)}
+#inset{aspect-ratio:1/1;background:#dfe7e0}
+.lead{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media (max-width:900px){.lead{grid-template-columns:1fr}}
+.lead h2{font:700 24px var(--fd);margin:0 0 6px}
+.lead ul{margin:6px 0 0;padding-left:18px}
+.legend{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute);margin-top:6px}
+.legend i{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,#2f6fd0,#cfd8dc,#e0592a)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:700 15px var(--fd);letter-spacing:.4px;text-transform:uppercase;color:var(--mute)}
+.tw{overflow-x:auto;margin-top:14px}
+.hint{font-size:12.5px;color:var(--mute);margin-top:6px}
+kbd{font:500 12px var(--fm);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--bg)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Jak szybowiec zdobywa wysokość</h1>
+<p class="sub">Szybowiec zawsze opada względem powietrza. Wznosi się tylko wtedy, gdy powietrze unosi się szybciej, niż on opada. Wybierz źródło noszenia i obserwuj prądy powietrza oraz lot.</p>
+<div class="tabs" role="tablist" id="tabs"></div>
+<div class="grid">
+ <div class="stage"><canvas id="main" width="1280" height="720"></canvas>
+  <div class="legend" id="legend"><span>opadanie</span><i></i><span>noszenie</span></div>
+  <div class="hint" id="keys">Sterowanie: <kbd>↑</kbd><kbd>↓</kbd> prędkość, <kbd>←</kbd><kbd>→</kbd> kierunek lub kąt znoszenia, <kbd>Spacja</kbd> krążenie (termika), <kbd>A</kbd> autopilot, <kbd>R</kbd> start od nowa.</div>
+ </div>
+ <div class="side">
+  <div class="card" id="instr"><h3>Przyrządy</h3>
+   <canvas id="vario" width="520" height="250" style="aspect-ratio:520/250"></canvas>
+   <div class="readouts">
+    <div><span>Wysokość</span><b id="r-alt">–</b></div>
+    <div><span>Prędkość</span><b id="r-v">–</b></div>
+    <div><span>Powietrze tutaj</span><b id="r-w">–</b></div>
+    <div><span>Doskonałość</span><b id="r-ld">–</b></div>
+   </div>
+   <div class="row" id="ctl">
+    <button class="btn" id="b-auto" aria-pressed="true">Autopilot</button>
+    <button class="btn" id="b-circ" aria-pressed="false">Krąż</button>
+    <button class="btn" id="b-l" aria-label="w lewo">◀</button>
+    <button class="btn" id="b-r" aria-label="w prawo">▶</button>
+    <button class="btn" id="b-reset">Od nowa</button>
+    <button class="btn" id="b-snd" aria-pressed="false">Dźwięk</button>
+   </div>
+   <label class="sl">Prędkość lotu <output id="o-v"></output><input type="range" id="s-v" min="65" max="180" value="100"></label>
+   <label class="sl"><span id="l-p">Parametr</span> <output id="o-p"></output><input type="range" id="s-p" min="0" max="10" value="5"></label>
+   <label class="sl">Tempo symulacji <output id="o-t"></output><input type="range" id="s-t" min="1" max="12" value="4"></label>
+   <div class="row"><button class="btn" id="b-flow" aria-pressed="true">Prądy powietrza</button><button class="btn" id="b-heat" aria-pressed="true">Mapa noszenia</button></div>
+  </div>
+  <div class="card"><h3 id="in-t">Widok z góry</h3><canvas id="inset" width="520" height="520"></canvas></div>
+ </div>
+</div>
+<div class="lead" id="lead"></div>
+<div class="tw"><table>
+<thead><tr><th>Źródło</th><th>Skąd się bierze</th><th>Gdzie szukać</th><th>Typowe noszenie</th><th>Jak leci pilot</th></tr></thead>
+<tbody>
+<tr><td>Zbocze</td><td>Wiatr musi wspiąć się po wzniesieniu.</td><td>Nawietrzne zbocza, pas przed grzbietem i nad nim. Za grzbietem jest opadanie.</td><td>1–4 m/s</td><td>Wzdłuż zbocza, tam i z powrotem, z dryfem pod wiatr.</td></tr>
+<tr><td>Termika</td><td>Słońce nagrzewa grunt, ciepłe powietrze odrywa się i unosi.</td><td>Cumulusy z ciemną płaską podstawą, ciemne pola, asfalt, skały, krążące ptaki i szybowce.</td><td>1–5 m/s</td><td>Krąży w kominie na środku, wychodzi pod podstawą chmur.</td></tr>
+<tr><td>Fala</td><td>Stabilne powietrze za pasmem górskim faluje jak woda za kamieniem.</td><td>Soczewkowate chmury stojące w miejscu, postrzępione chmury rotorowe niżej.</td><td>2–6 m/s, czasem więcej</td><td>Wzdłuż grzbietu fali w jej wznoszącej części. Rotor jest turbulentny.</td></tr>
+<tr><td>Konwergencja</td><td>Dwa prądy powietrza zderzają się i wypychają powietrze w górę.</td><td>Linia cumulusów, ostra granica mas powietrza, front bryzy.</td><td>0,5–2,5 m/s</td><td>Prosto wzdłuż linii, bez krążenia, często bardzo daleko.</td></tr>
+</tbody></table></div>
+<p class="hint">Wartości są typowe i zależą od dnia. Szybowiec na rysunku jest powiększony, a skala pozioma i pionowa jest rzeczywista, więc kąt schodzenia jest naprawdę płaski.</p>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const cv=$('main'),cx=cv.getContext('2d'),vcv=$('vario'),vx=vcv.getContext('2d'),icv=$('inset'),ix=icv.getContext('2d');
+const CW=1280,CH=720;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
+// Biegunowa prędkości (sink w m/s od prędkości w km/h)
+const sink=V=>1.657e-4*V*V-0.02883*V+1.846;
+const ST={ // stan interfejsu
+ tab:0,auto:true,flow:true,heat:true,V:100,P:5,T:4,t:0,keys:{l:false,r:false,u:false,d:false},snd:false};
+const TABS=['Skąd siła nośna','Noszenie zboczowe','Termika','Fala zawietrzna','Konwergencja'];
+// ---------- Pola strumieniowe ----------
+function gauss(x,c,s){const d=(x-c)/s;return Math.exp(-d*d)}
+const SC=[null,null,null,null,null];
+// Zbocze
+SC[1]={W:4000,H:2250,base:120,xc:2300,mode:'along',pname:'Wiatr',pmin:3,pmax:16,pdef:9,unit:' m/s',
+ init(){const U=this.U;this.Hh=420;this.sw=700;this.L=480},
+ eta(x,z0){return this.Hh*gauss(x,this.xc,this.sw)*Math.exp(-z0/this.L)},
+ labels:[[900,330,'zbocze nawietrzne'],[3250,330,'strona zawietrzna: opadanie'],[2300,720,'grzbiet']],
+ start(){return{x:1650,z:520,y:0}}};
+// Fala
+SC[3]={W:5600,H:3150,base:200,xm:1300,mode:'along',pname:'Wiatr',pmin:8,pmax:18,pdef:12,unit:' m/s',
+ init(){this.Hm=800;this.sm=450;this.Lm=1100;this.lam=2200;this.Aw=100*this.U/12},
+ eta(x,z0){const d=x-this.xm;let e=this.Hm*gauss(x,this.xm,this.sm)*Math.exp(-z0/this.Lm);
+  if(d>0){const S=(1-Math.exp(-d/300))*Math.exp(-d/3500);
+   const G=(1-Math.exp(-z0/350))*(0.4+0.6*Math.sin(Math.PI*Math.min(z0,3400)/3400));
+   e+=-this.Aw*S*G*Math.sin(2*Math.PI*d/this.lam)}
+  return e},
+ labels:[[1300,1250,'pasmo górskie'],[2500,300,'rotor: turbulencja'],[4200,300,'fala trwa za pasmem']],
+ start(){return{x:2400,z:1300,y:0}}};
+// Pole z funkcji eta: pole prędkości (u,w) wzdłuż linii prądu
+function streamField(S){
+ const ground=x=>S.base+S.eta(x,0);
+ const field=(x,z)=>{const zz=z-S.base;if(zz<S.eta(x,0))return[0,0,true];
+  let z0=Math.max(0,zz-S.eta(x,0));for(let i=0;i<18;i++)z0=Math.max(0,zz-S.eta(x,z0));
+  const dx=(S.eta(x+6,z0)-S.eta(x-6,z0))/12;return[S.U,S.U*dx,false]};
+ return{ground,field}}
+// Konwergencja
+SC[4]={W:4800,H:2700,base:150,xf:2400,mode:'along',pname:'Siła zbieżności',pmin:1,pmax:10,pdef:5,unit:'',
+ init(){this.Wm=0.36*this.P;this.sg=600;this.zt=1650},
+ labels:[[1000,300,'chłodne powietrze →'],[3800,300,'← cieplejsze powietrze'],[2400,2450,'linia konwergencji']],
+ start(){return{x:1700,z:500,y:0}}};
+function erf(x){const t=1/(1+0.3275911*Math.abs(x));const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return x<0?-y:y}
+SC[4].ground=x=>SC[4].base;
+SC[4].field=(x,z)=>{const S=SC[4];if(z<S.base)return[0,0,true];const s=z<S.zt?Math.pow(Math.sin(Math.PI*z/S.zt),0.8):0;
+ const ds=z<S.zt?(Math.PI/S.zt)*Math.cos(Math.PI*z/S.zt)*0.8*Math.pow(Math.max(0.02,Math.sin(Math.PI*z/S.zt)),-0.2):0;
+ const w=S.Wm*gauss(x,S.xf,S.sg)*s;
+ const u=-S.Wm*clamp(ds,-0.004,0.004)*S.sg*0.886*erf((x-S.xf)/S.sg);
+ return[u,w,false]};
+// Termika
+const TH=SC[2]={W:4400,H:2475,base:150,mode:'thermal',pname:'Nasłonecznienie',pmin:2,pmax:10,pdef:6,unit:'',zc:1700,
+ th:[{x0:900,w0:3.0,r0:150,T:130,ph:0.5},{x0:2300,w0:2.2,r0:130,T:100,ph:2.6},{x0:3600,w0:3.5,r0:160,T:150,ph:4.4}],
+ init(){this.k=0.4+0.1*this.P/5;this.wind=4+0.0},
+ labels:[[900,2000,'komin 1'],[2300,2000,'komin 2'],[3600,2000,'komin 3']],
+ start(){return{x:300,z:1000,y:0}}};
+TH.ground=x=>TH.base+30*Math.sin(x/700)+15*Math.sin(x/230);
+TH.str=(a,t)=>clamp(0.7+0.3*Math.sin(2*Math.PI*t/a.T+a.ph),0,1)*(0.4+0.12*ST.P);
+TH.axis=(a,z)=>a.x0+(0.18+0.04*TH.wind)*z;
+TH.wth=(a,x,y,z,t)=>{const zt=2300;if(z<=TH.ground(x)||z>=zt)return 0;
+ const v=Math.pow(Math.sin(Math.PI*z/zt),0.6)*(z>TH.zc?clamp(1-(z-TH.zc)/150,0,1):1),r=Math.hypot(x-TH.axis(a,z),y),A=a.r0*(0.7+0.5*z/TH.zc);
+ return a.w0*TH.str(a,t)*v*(Math.exp(-((r/A)*(r/A)))-0.207*Math.exp(-((r/(2.2*A))*(r/(2.2*A)))))/0.793};
+TH.field=(x,z,t)=>{if(z<TH.ground(x))return[0,0,true];let w=0;for(const a of TH.th)w+=TH.wth(a,x,0,z,t);return[TH.wind,w,false]};
+function setupScenario(i){
+ const S=SC[i];if(!S)return;S.P=ST.P;S.U=ST.P;if(i===1||i===3)S.U=ST.P;
+ if(S.init)S.init();
+ if(i===1||i===3){const f=streamField(S);S.ground=f.ground;S.field=f.field}
+}
+// ---------- Szybowiec ----------
+let G=null;
+function resetGlider(){const S=SC[ST.tab];if(!S)return;const s=S.start();
+ G={x:s.x,z:s.z,y:0,dirY:1,dir:1,c:0.5,V:ST.V,mode:'cruise',th:0,cx:0,R:70,vz:0,wAir:0,landed:false,trail:[],top:[],tt:0,ctrg:s.x,tcheck:0,sm:0};
+ if(S.mode==='along'){const u=S.field(G.x,G.z,0)[0];G.c=clamp(Math.asin(clamp(u/(ST.V/3.6),-.95,.95))/0.785,-1,1)}
+}
+const MAXC=0.785; // 45° maksymalny kąt znoszenia
+function stepGlider(dt){
+ const S=SC[ST.tab];if(!S||G.landed)return;
+ const t=ST.t,k=ST.keys;
+ if(!ST.auto){if(k.u)ST.V=clamp(ST.V+30*dt,65,180);if(k.d)ST.V=clamp(ST.V-30*dt,65,180);$('s-v').value=ST.V;$('o-v').textContent=Math.round(ST.V)+' km/h'}
+ G.V=ST.V;const Vm=G.V/3.6;
+ if(S.mode==='along')stepAlong(S,dt,Vm,t);else stepThermal(S,dt,Vm,t);
+ G.tt+=dt;if(G.tt>1.5){G.tt=0;G.trail.push([G.x,G.z,G.vz]);if(G.trail.length>500)G.trail.shift()}
+ G.vz+=(G.vzRaw-G.vz)*Math.min(1,dt*0.8);
+ if(G.z<=S.ground(G.x)+3){G.landed=true;G.z=S.ground(G.x)+3}
+}
+function autoV(wAir,S){ // prędkość optymalna: wolno w noszeniu, szybko w opadaniu
+ return wAir>0.4?85:(wAir<-0.5?135:110)}
+function stepAlong(S,dt,Vm,t){
+ const f=S.field(G.x,G.z,t),u=f[0],w=f[1];G.wAir=w;
+ if(ST.auto){
+  G.tcheck-=dt;
+  if(G.tcheck<=0){G.tcheck=1;let best=-9,bx=G.x;for(let x=G.x-700;x<=G.x+700;x+=25){if(x<100||x>S.W-100)continue;
+    if(S.field(x,G.z,t)[2]||G.z<S.ground(x)+30)continue;const sc=S.field(x,G.z,t)[1]-0.0006*Math.abs(x-G.x);if(sc>best){best=sc;bx=x}}
+   G.ctrg=bx;G.best=best}
+  const ceq=Math.asin(clamp(u/Vm,-.95,.95))/MAXC;
+  const ct=clamp(ceq+(G.x-G.ctrg)*0.004,-1,1);G.c+=(ct-G.c)*Math.min(1,dt*1.5);
+  ST.V=clamp(G.best>0.8?85:(G.best>0.3?95:110),65,180);
+  const ceil=S.H-150;if(G.z>ceil)ST.V=140;
+ }else{if(k_.l)G.c=clamp(G.c-1.0*dt,-1,1);if(k_.r)G.c=clamp(G.c+1.0*dt,-1,1)}
+ const psi=G.c*MAXC;
+ G.x+=(u-Vm*Math.sin(psi))*dt;G.y+=G.dirY*Vm*Math.cos(psi)*dt;
+ if(Math.abs(G.y)>2500)G.dirY*=-1,G.y=clamp(G.y,-2500,2500);
+ G.vzRaw=w-sink(G.V);G.z+=G.vzRaw*dt;
+ G.x=clamp(G.x,20,S.W-20);if(G.z>S.H-80)G.z=S.H-80;
+ G.top.push([G.x,G.y]);if(G.top.length>400)G.top.shift();
+}
+const k_=ST.keys;
+function stepThermal(S,dt,Vm,t){
+ const th=TH.th;
+ const axisNear=(z)=>{let b=null,bd=1e9;for(const a of th){const d=Math.abs(TH.axis(a,z)-G.x);if(d<bd){bd=d;b=a}}return b};
+ if(G.mode==='cruise'){
+  const w=TH.field(G.x,G.z,t)[1];G.wAir=w;
+  if(ST.auto){
+   // wybierz najsilniejszy osiągalny komin
+   let best=null,bs=-1;
+   for(const a of th){const ax=TH.axis(a,G.z),d=Math.abs(ax-G.x),need=d/28+250;if(G.z-need<TH.ground(ax))continue;
+    const s=a.w0*TH.str(a,t)-d*0.0008;if(s>bs){bs=s;best=a}}
+   if(!best)best=axisNear(G.z);
+   G.dir=Math.sign(TH.axis(best,G.z)-G.x)||1;
+   ST.V=w<-0.4?130:100;
+   if(w>1.1&&G.z<TH.zc-120){enterCircle(1)}
+  }else{if(k_.l)G.dir=-1;if(k_.r)G.dir=1}
+  G.x+=(G.dir*Vm+TH.wind)*dt;G.vzRaw=w-sink(G.V);G.z+=G.vzRaw*dt;
+  G.x=clamp(G.x,20,S.W-20);
+  G.top.push([G.x,0,G.x]);if(G.top.length>400)G.top.shift();
+ }else{ // krążenie
+  const Vc=clamp(Vm,20,32);G.R=Vc*Vc/(9.81*Math.tan(0.75));
+  const za=G.z;G.th+=Vc/G.R*dt;
+  const px=G.cx+G.R*Math.cos(G.th),py=G.R*Math.sin(G.th);
+  let w=0;for(const a of th)w+=TH.wth(a,px,py,G.z,t);G.wAir=w;
+  const a=axisNear(G.z);
+  // centrowanie: wzdłuż x, według różnicy noszenia po bokach
+  const g=(()=>{let l=0,r=0;for(const a of th){l+=TH.wth(a,G.cx-60,0,G.z,t);r+=TH.wth(a,G.cx+60,0,G.z,t)}return r-l})();
+  if(ST.auto)G.cx+=clamp(g*10,-10,10)*dt;else{if(k_.l)G.cx-=10*dt;if(k_.r)G.cx+=10*dt}
+  G.vzRaw=w-sink(G.V)*1.3;G.z+=G.vzRaw*dt;
+  const a2=axisNear(G.z);if(a2)G.cx+=(TH.axis(a2,G.z)-TH.axis(a2,za));
+  G.px=G.cx+G.R*Math.cos(G.th);G.py=G.R*Math.sin(G.th);G.x=G.px;
+  G.top.push([G.px,G.py,G.cx]);if(G.top.length>400)G.top.shift();
+  if(ST.auto&&G.z>=TH.zc-80)exitCircle();
+ }
+}
+function enterCircle(dir){G.mode='circle';G.cx=G.x;G.th=(G.dir>=0)?-Math.PI/2:Math.PI/2;$('b-circ').setAttribute('aria-pressed','true')}
+function exitCircle(){const vx=-Math.sin(G.th);G.dir=vx>=0?1:-1;G.x=G.px;G.mode='cruise';$('b-circ').setAttribute('aria-pressed','false')}
+// ---------- Rysowanie ----------
+let sx=1,sy=1,Wm=1,Hm=1;
+const X=x=>x*sx,Z=z=>CH-z*sy;
+function bgPaint(c,S){
+ const g=c.createLinearGradient(0,0,0,CH);g.addColorStop(0,'#5fa8e0');g.addColorStop(1,'#d4ecf8');c.fillStyle=g;c.fillRect(0,0,CW,CH)}
+function heatImg(S,t){
+ const nx=96,ny=54;if(!S.hc){S.hc=document.createElement('canvas');S.hc.width=nx;S.hc.height=ny}
+ const hc=S.hc.getContext('2d'),im=hc.createImageData(nx,ny);
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+  const x=(i+.5)/nx*S.W,z=S.H*(1-(j+.5)/ny),f=S.field(x,z,t),w=f[2]?0:f[1],o=(j*nx+i)*4;
+  if(w>0){im.data[o]=224;im.data[o+1]=89;im.data[o+2]=42;im.data[o+3]=clamp(w/4,0,1)*190}
+  else{im.data[o]=47;im.data[o+1]=111;im.data[o+2]=208;im.data[o+3]=clamp(-w/3,0,1)*190}}
+ hc.putImageData(im,0,0);return S.hc}
+// cząstki
+let PT=[],pcv=document.createElement('canvas');pcv.width=CW;pcv.height=CH;const pc=pcv.getContext('2d');
+function spawn(p,S,init){p.x=Math.random()*S.W;p.z=S.base+Math.random()*(S.H-S.base);p.age=0;p.life=2+Math.random()*4;if(!init&&S.mode==='along'&&Math.random()<.6)p.x=Math.random()*S.W*0.08}
+function initParticles(S){PT=[];for(let i=0;i<700;i++){const p={};spawn(p,S,true);PT.push(p)}pc.clearRect(0,0,CW,CH)}
+function stepParticles(S,dt){
+ pc.globalCompositeOperation='destination-out';pc.fillStyle='rgba(0,0,0,0.12)';pc.fillRect(0,0,CW,CH);pc.globalCompositeOperation='source-over';
+ pc.lineWidth=1.6;pc.lineCap='round';
+ for(const p of PT){const f=S.field(p.x,p.z,ST.t);
+  if(f[2]||p.age>p.life||p.x<0||p.x>S.W||p.z>S.H){spawn(p,S);continue}
+  const K=ST.tab===4?110:45,nx=p.x+f[0]*dt*K,nz=p.z+f[1]*dt*K;const w=f[1];
+  pc.strokeStyle=w>0.3?`rgba(${224},${89+clamp(40-w*10,0,40)},42,.8)`:(w<-0.3?'rgba(47,111,208,.8)':'rgba(255,255,255,.7)');
+  pc.beginPath();pc.moveTo(X(p.x),Z(p.z));pc.lineTo(X(nx),Z(nz));pc.stroke();p.x=nx;p.z=nz;p.age+=dt}}
+function cloudPuff(c,x,z,r,a){
+ c.save();c.globalAlpha=a;const gg=c.createRadialGradient(x,z-r*.3,r*.1,x,z,r);gg.addColorStop(0,'#fff');gg.addColorStop(1,'#dbe6ee');c.fillStyle=gg;
+ c.beginPath();c.arc(x,z,r,0,7);c.fill();c.restore()}
+function drawCumulus(c,x,zb,size,a){ // płaska podstawa, kopuła
+ const px=X(x),py=Z(zb),s=size*sx;
+ c.save();c.beginPath();c.rect(px-s*3,py-s*4,s*6,s*4);c.clip();
+ const off=[[-1.4,-.5,.9],[-.5,-1.1,1.2],[.5,-1.3,1.3],[1.4,-.7,.95],[0,-.5,1.2],[-.9,-1.6,.7],[.9,-1.9,.8]];
+ for(const o of off)cloudPuff(c,px+o[0]*s,py+o[1]*s,o[2]*s,a);
+ c.restore();c.fillStyle='rgba(120,135,150,'+0.5*a+')';c.fillRect(px-s*2.3,py-2,s*4.6,4)}
+function drawLens(c,x,z,w,h,a){const px=X(x),pz=Z(z);c.save();c.globalAlpha=a;
+ const g=c.createLinearGradient(0,pz-h,0,pz+h);g.addColorStop(0,'#fff');g.addColorStop(1,'#cfdbe6');c.fillStyle=g;
+ c.beginPath();c.ellipse(px,pz,w*sx,h*sy,0,0,7);c.fill();c.restore()}
+function drawTerrain(c,S){
+ c.beginPath();c.moveTo(0,CH);for(let i=0;i<=160;i++){const x=i/160*S.W;c.lineTo(X(x),Z(S.ground(x)))}c.lineTo(CW,CH);c.closePath();
+ const g=c.createLinearGradient(0,Z(S.base+500),0,CH);g.addColorStop(0,'#6b8f4e');g.addColorStop(1,'#46623a');c.fillStyle=g;c.fill();
+ c.strokeStyle='#2f4528';c.lineWidth=2;c.stroke()}
+function drawStreamlines(c,S){
+ c.save();c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=1;c.setLineDash([6,5]);
+ const step=S.H/20;for(let z0=0;z0<S.H-S.base;z0+=step){c.beginPath();for(let i=0;i<=200;i++){const x=i/200*S.W,z=S.base+z0+S.eta(x,z0);i?c.lineTo(X(x),Z(z)):c.moveTo(X(x),Z(z))}c.stroke()}
+ c.restore()}
+function label(c,x,z,txt,col){c.font='600 21px "IBM Plex Sans",sans-serif';c.textAlign='center';c.lineWidth=5;c.strokeStyle='rgba(255,255,255,.85)';c.strokeText(txt,X(x),Z(z));c.fillStyle=col||'#14202b';c.fillText(txt,X(x),Z(z))}
+function drawGlider(c,x,y,scale,flip,front,toward){
+ c.save();c.translate(x,y);c.scale(scale,scale);c.strokeStyle='#1c2733';c.fillStyle='#f4f6f8';c.lineWidth=1.6;
+ if(front){c.beginPath();c.moveTo(-26,-3);c.quadraticCurveTo(0,-7,26,-3);c.quadraticCurveTo(0,-3,-26,-3);c.fill();c.stroke();
+  c.beginPath();c.ellipse(0,0,3.5,5,0,0,7);c.fill();c.stroke();if(toward){c.fillStyle='#8fc7ee';c.beginPath();c.ellipse(0,-2,2,2.6,0,0,7);c.fill()}else{c.beginPath();c.moveTo(0,0);c.lineTo(0,8);c.stroke();c.beginPath();c.moveTo(-6,8);c.lineTo(6,8);c.stroke()}}
+ else{c.scale(flip,1);c.beginPath();c.moveTo(-22,0);c.quadraticCurveTo(-4,-5,22,0);c.quadraticCurveTo(-4,3,-22,0);c.fill();c.stroke();
+  c.beginPath();c.moveTo(-22,0);c.lineTo(-27,-9);c.lineTo(-23,-9);c.lineTo(-17,0);c.fill();c.stroke();
+  c.fillStyle='#8fc7ee';c.beginPath();c.ellipse(11,-2,5,3,0,Math.PI,0);c.fill();c.stroke();
+  c.beginPath();c.moveTo(-8,-1);c.lineTo(-8,-1.5);c.stroke();
+  c.lineWidth=3;c.strokeStyle='#1c2733';c.beginPath();c.moveTo(-6,0);c.lineTo(6,0);c.stroke()}
+ c.restore()}
+function renderScene(S){
+ sx=CW/S.W;sy=CH/S.H;const c=cx;bgPaint(c,S);
+ const t=ST.t;
+ if(ST.heat){if(S.mode==='thermal'||!S.hc||S.hcv!==ST.P){S.hcv=ST.P;S.hcimg=heatImg(S,t)}else if(!S.hcimg)S.hcimg=heatImg(S,t);
+  c.imageSmoothingEnabled=true;c.drawImage(S.hcimg,0,0,CW,CH)}
+ if(ST.flow&&S.eta)drawStreamlines(c,S);
+ drawClouds(c,S);
+ if(ST.flow)c.drawImage(pcv,0,0);
+ drawTerrain(c,S);
+ drawExtras(c,S);
+ for(const l of S.labels)label(c,l[0],l[1]+(S.ground(l[0])-S.base)*0,l[2]);
+ // strzałka wiatru
+ if(S.mode==='along'&&ST.tab!==4||S.mode==='thermal'){label(c,S.W*0.08,S.H*0.93,'wiatr →  '+(S.mode==='thermal'?TH.wind:S.U)+' m/s')}
+ // ślad
+ c.lineWidth=2.5;c.lineCap='round';
+ for(let i=1;i<G.trail.length;i++){const a=G.trail[i-1],b=G.trail[i],v=b[2];
+  c.strokeStyle=v>0.1?'rgba(224,89,42,.9)':(v<-0.1?'rgba(47,111,208,.9)':'rgba(70,80,90,.8)');c.beginPath();c.moveTo(X(a[0]),Z(a[1]));c.lineTo(X(b[0]),Z(b[1]));c.stroke()}
+ // szybowiec
+ const gx=X(G.x),gz=Z(G.z);
+ if(S.mode==='along'){drawGlider(c,gx,gz,1.25,1,true,G.dirY<0)}
+ else if(G.mode==='circle'){const vx=-Math.sin(G.th),dep=G.py/G.R;drawGlider(c,gx,gz,1.15+0.2*dep,vx>=0?1:-1,false)}
+ else drawGlider(c,gx,gz,1.15,G.dir,false);
+ if(G.landed){c.fillStyle='rgba(20,32,43,.82)';c.fillRect(CW/2-230,40,460,70);c.fillStyle='#fff';c.font='700 24px "Barlow Condensed",sans-serif';c.textAlign='center';c.fillText('Lądowanie. Wciśnij „Od nowa”.',CW/2,84)}
+}
+function drawClouds(c,S){
+ const t=ST.t;
+ if(S.mode==='thermal'){
+  c.save();c.strokeStyle='rgba(30,45,60,.55)';c.setLineDash([10,7]);c.lineWidth=1.5;c.beginPath();c.moveTo(0,Z(TH.zc));c.lineTo(CW,Z(TH.zc));c.stroke();c.restore();
+  label(c,TH.W*0.9,TH.zc+60,'podstawa chmur '+TH.zc+' m');
+  const mx=0.4+0.12*ST.P;
+  for(const a of TH.th){const r=TH.str(a,t)/mx,al=clamp((r-0.6)*3,0,1);if(al>0.02)drawCumulus(c,TH.axis(a,TH.zc)+60,TH.zc,70+110*r,al)}
+ }else if(S.mode==='along'&&ST.tab===3){
+  for(let n=0;n<3;n++){const xc=S.xm+0.75*S.lam+n*S.lam;if(xc>S.W-150)continue;
+   const sh=-S.eta(xc,2100)*0+(S.eta(xc,2100)),amp=1-n*0.2;
+   drawLens(c,xc,2350+sh+n*0,300*amp,45,0.9);drawLens(c,xc,2230+sh*0.8,230*amp,30,0.7);drawLens(c,xc,2470+sh,170*amp,26,0.6)}
+  const rx=S.xm+0.75*S.lam;for(let i=0;i<6;i++)cloudPuff(c,X(rx-140+i*55),Z(S.base+520+(i%2)*70),22*sx*3+8,0.75);
+ }else if(ST.tab===4){
+  const S4=SC[4];const k=Math.min(1,S4.Wm/1.0);
+  for(const o of[[-330,.7,90],[330,.7,90],[0,1,150]])drawCumulus(c,S4.xf+o[0],S4.zt,o[2]*(0.6+0.4*k),o[1])
+ }
+}
+function drawExtras(c,S){
+ if(S.mode==='thermal'){
+  for(const a of TH.th){const x=a.x0,s=TH.str(a,ST.t)/(0.4+0.12*ST.P);
+   c.fillStyle='rgba(60,45,30,.85)';c.beginPath();c.ellipse(X(x),Z(TH.ground(x))+3,150*sx*1.3,6,0,0,7);c.fill();
+   const g=c.createLinearGradient(0,Z(TH.ground(x)),0,Z(TH.ground(x)+160));g.addColorStop(0,'rgba(255,140,60,'+0.55*s+')');g.addColorStop(1,'rgba(255,140,60,0)');
+   c.fillStyle=g;c.fillRect(X(x)-70*sx*1.3,Z(TH.ground(x)+160),140*sx*1.3,160*sy)}
+  label(c,TH.th[1].x0,TH.ground(TH.th[1].x0)-90,'ciemne pole nagrzewa powietrze','#fff')
+ }
+ if(ST.tab===1){for(let i=0;i<26;i++){const x=1300+i*75,y=SC[1].ground(x);if(y<SC[1].base+10)continue;
+   c.fillStyle='#2d4a2a';c.beginPath();c.moveTo(X(x),Z(y)+2);c.lineTo(X(x)-4,Z(y)+12);c.lineTo(X(x)+4,Z(y)+12);c.fill()}}
+ if(ST.tab===3){const S3=SC[3],rx=S3.xm+0.75*S3.lam;c.strokeStyle='rgba(120,30,30,.8)';c.lineWidth=2.5;
+  for(let k=0;k<2;k++){c.beginPath();c.arc(X(rx),Z(S3.base+330-k*60),(70-k*25)*sx*1.6,0.4,5.8);c.stroke()}}
+}
+function drawVario(){
+ const c=vx,W=520,H=250,cx0=260,cy0=225,R=185;c.clearRect(0,0,W,H);
+ const cs=getComputedStyle(document.documentElement),ink=cs.getPropertyValue('--ink')||'#000',mute=cs.getPropertyValue('--mute')||'#666';
+ for(let i=0;i<50;i++){const v=-5+i*0.2,a=Math.PI-(v+5)/10*Math.PI,a2=Math.PI-(v+5.2)/10*Math.PI;
+  c.strokeStyle=v>=0?'#e0592a':'#2f6fd0';c.globalAlpha=Math.abs(v)/5*0.6+0.25;c.lineWidth=16;c.beginPath();c.arc(cx0,cy0,R-10,a2,a);c.stroke()}
+ c.globalAlpha=1;c.fillStyle=mute;c.font='500 27px "IBM Plex Mono",monospace';c.textAlign='center';
+ for(let v=-5;v<=5;v+=1){const a=Math.PI-(v+5)/10*Math.PI;c.fillText(v,cx0+Math.cos(a)*(R-45),cy0-Math.sin(a)*(R-45)+6)}
+ const vz=clamp(G.vz,-5,5),a=Math.PI-(vz+5)/10*Math.PI;
+ c.strokeStyle=ink;c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(cx0,cy0);c.lineTo(cx0+Math.cos(a)*(R-30),cy0-Math.sin(a)*(R-30));c.stroke();
+ c.fillStyle=ink;c.beginPath();c.arc(cx0,cy0,9,0,7);c.fill();
+ c.font='700 32px "IBM Plex Mono",monospace';c.fillText((G.vz>=0?'+':'')+G.vz.toFixed(1)+' m/s',cx0,cy0-30);
+}
+function drawInset(S){
+ const c=ix,W=520;c.clearRect(0,0,W,W);
+ const cs=getComputedStyle(document.documentElement);
+ c.fillStyle='#d9e5d3';c.fillRect(0,0,W,W);
+ if(S.mode==='thermal'){
+  const m=W/700,cx0=G.mode==='circle'?G.cx:G.x;const px=x=>W/2+(x-cx0)*m,py=y=>W/2+y*m;
+  for(const a of TH.th){const ax=TH.axis(a,G.z),A=a.r0*(0.7+0.5*G.z/TH.zc),s=TH.str(a,ST.t)/(0.4+0.12*ST.P);
+   const g=c.createRadialGradient(px(ax),py(0),1,px(ax),py(0),A*2.2*m);g.addColorStop(0,'rgba(224,89,42,'+0.85*s+')');g.addColorStop(0.45,'rgba(224,89,42,.25)');g.addColorStop(0.5,'rgba(47,111,208,.28)');g.addColorStop(1,'rgba(47,111,208,0)');
+   c.fillStyle=g;c.beginPath();c.arc(px(ax),py(0),A*2.2*m,0,7);c.fill()}
+  c.strokeStyle='#1c2733';c.lineWidth=2.5;c.beginPath();
+  G.top.forEach((p,i)=>{const X0=px(p[0]),Y0=py(p[1]);i?c.lineTo(X0,Y0):c.moveTo(X0,Y0)});c.stroke();
+  const gx=G.mode==='circle'?G.px:G.x,gy=G.mode==='circle'?G.py:0;c.fillStyle='#fff';c.strokeStyle='#1c2733';c.beginPath();c.arc(px(gx),py(gy),7,0,7);c.fill();c.stroke();
+  if(G.mode==='circle'){c.strokeStyle='#1c2733';c.setLineDash([4,4]);c.beginPath();c.arc(px(G.cx),py(0),G.R*m,0,7);c.stroke();c.setLineDash([])}
+  c.fillStyle='#14202b';c.font='600 22px "IBM Plex Sans",sans-serif';c.textAlign='left';c.fillText('pomarańcz: noszenie, błękit: opadanie wokół',10,24);c.fillText('wiatr →',10,W-14);
+ }else{
+  const px=x=>x/S.W*W,py=y=>W/2-y/2600*W/2;
+  for(let i=0;i<W;i+=4){const x=i/W*S.W,f=S.field(x,G.z,ST.t),w=f[2]?0:f[1];c.fillStyle=w>0?'rgba(224,89,42,'+clamp(w/4,0,1)*0.8+')':'rgba(47,111,208,'+clamp(-w/3,0,1)*0.7+')';c.fillRect(i,0,4,W)}
+  if(ST.tab===1){c.fillStyle='rgba(90,70,45,.55)';c.fillRect(px(SC[1].xc-250),0,px(500),W)}
+  if(ST.tab===3){c.fillStyle='rgba(90,70,45,.55)';c.fillRect(px(SC[3].xm-200),0,px(400),W)}
+  if(ST.tab===4){c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.moveTo(px(SC[4].xf),0);c.lineTo(px(SC[4].xf),W);c.stroke()}
+  c.strokeStyle='#1c2733';c.lineWidth=2;c.beginPath();G.top.forEach((p,i)=>{i?c.lineTo(px(p[0]),py(p[1])):c.moveTo(px(p[0]),py(p[1]))});c.stroke();
+  c.fillStyle='#fff';c.beginPath();c.arc(px(G.x),py(G.y),7,0,7);c.fill();c.stroke();
+  c.fillStyle='#14202b';c.font='600 22px "IBM Plex Sans",sans-serif';c.textAlign='left';c.fillText('lot wzdłuż linii noszenia (góra i dół)',10,24);c.fillText('wiatr →',10,W-12);
+ }
+}
+// ---------- Zakładka 0: profil skrzydła (przepływ Żukowskiego) ----------
+const Z0=[-0.1,0.08],AR=Math.hypot(1.1,0.08),DEL=Math.atan2(-0.08,1.1);
+const cm=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]];
+const cd=(a,b)=>{const d=b[0]*b[0]+b[1]*b[1];return[(a[0]*b[0]+a[1]*b[1])/d,(a[1]*b[0]-a[0]*b[1])/d]};
+let FP=[];
+function aoa(V){return clamp(-1.5+9.5*Math.pow(80/V,2),-1,12)*Math.PI/180}
+function airVel(z,al){
+ const d=[z[0]-Z0[0],z[1]-Z0[1]],d2=cm(d,d),Gm=4*Math.PI*AR*Math.sin(al-DEL);
+ const e1=[Math.cos(-al),Math.sin(-al)],e2=cd([AR*AR*Math.cos(al),AR*AR*Math.sin(al)],d2);
+ const c2=cd([0,Gm/(2*Math.PI)],d);
+ const dW=[e1[0]-e2[0]+c2[0],e1[1]-e2[1]+c2[1]];
+ const J=[1-cd([1,0],cm(z,z))[0],-cd([1,0],cm(z,z))[1]];const J2=Math.max(0.03,J[0]*J[0]+J[1]*J[1]);
+ return{dz:[dW[0]/J2,-dW[1]/J2],sp:Math.hypot(dW[0],dW[1])/Math.sqrt(J2)}}
+function spawnF(p,al){const y=(Math.random()*2-1)*2.2,x=-4.5;const e=[Math.cos(al),Math.sin(al)];
+ p.z=[Z0[0]+x*e[0]-y*e[1],Z0[1]+x*e[1]+y*e[0]];p.tr=[];p.sp=1}
+function renderAirfoil(){
+ const c=cx,al=aoa(ST.V),wv=(ST.P-4)*0.75;
+ c.fillStyle='#e9f3fa';c.fillRect(0,0,CW,CH);c.fillStyle='#fff';c.fillRect(700,0,CW-700,CH);
+ const ox=350,oy=330,sc=95,rot=[Math.cos(-al),Math.sin(-al)];
+ const toS=z=>{const w=[z[0]+cd([1,0],z)[0],z[1]+cd([1,0],z)[1]];const r=cm(w,rot);return[ox+r[0]*sc,oy-r[1]*sc]};
+ if(FP.length<260)for(let i=FP.length;i<260;i++){const p={};spawnF(p,al);p.z[0]+=Math.random()*7;FP.push(p)}
+ const e=[Math.cos(al),Math.sin(al)];
+ for(const p of FP){for(let s=0;s<2;s++){const d=[p.z[0]-Z0[0],p.z[1]-Z0[1]];
+   if(Math.hypot(d[0],d[1])<AR*1.004){spawnF(p,al);break}
+   const v=airVel(p.z,al);const m=Math.hypot(v.dz[0],v.dz[1]);const k=0.045/Math.max(1,m*0.5+0.5);
+   p.z=[p.z[0]+v.dz[0]*k,p.z[1]+v.dz[1]*k];p.sp=v.sp;
+   const sp=toS(p.z);p.tr.push(sp);if(p.tr.length>14)p.tr.shift();
+   if((p.z[0]-Z0[0])*e[0]+(p.z[1]-Z0[1])*e[1]>5)spawnF(p,al)}
+  if(p.tr.length>2){c.strokeStyle=p.sp>1.08?'rgba(224,89,42,.85)':(p.sp<0.92?'rgba(47,111,208,.85)':'rgba(40,60,80,.6)');c.lineWidth=2;c.beginPath();p.tr.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke()}}
+ c.beginPath();for(let i=0;i<=120;i++){const f=i/120*2*Math.PI,z=[Z0[0]+AR*Math.cos(f),Z0[1]+AR*Math.sin(f)],q=toS(z);i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])}
+ c.fillStyle='#f4f6f8';c.fill();c.strokeStyle='#1c2733';c.lineWidth=3;c.stroke();
+ c.font='700 26px "IBM Plex Mono",monospace';c.fillStyle='#e0592a';c.textAlign='center';
+ for(let i=0;i<5;i++)c.fillText('−',ox-130+i*65,oy-95-Math.sin(i/4*3.14)*10);c.fillStyle='#2f6fd0';for(let i=0;i<5;i++)c.fillText('+',ox-130+i*65,oy+115);
+ c.font='600 21px "IBM Plex Sans",sans-serif';c.fillStyle='#14202b';c.textAlign='left';
+ c.fillText('nad skrzydłem: powietrze szybsze, ciśnienie niższe',20,34);c.fillText('pod skrzydłem: wolniej, ciśnienie wyższe',20,CH-24);
+ c.fillText('strumień jest odchylany w dół, skrzydło dostaje siłę w górę',20,58);
+ // siły
+ const arrow=(x0,y0,x1,y1,col,txt)=>{c.strokeStyle=col;c.fillStyle=col;c.lineWidth=4;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();const a=Math.atan2(y1-y0,x1-x0);c.beginPath();c.moveTo(x1,y1);c.lineTo(x1-12*Math.cos(a-.4),y1-12*Math.sin(a-.4));c.lineTo(x1-12*Math.cos(a+.4),y1-12*Math.sin(a+.4));c.fill();if(txt){c.font='600 20px "IBM Plex Sans",sans-serif';c.textAlign='left';c.fillText(txt,x1+8,y1+4)}};
+ const sk=sink(ST.V),gam=Math.atan2(sk,ST.V/3.6)*6;
+ arrow(ox,oy,ox,oy-120,'#0b7a75','siła nośna');arrow(ox,oy,ox-Math.sin(gam)*120,oy+120,'#14202b','ciężar');arrow(ox,oy,ox+30,oy,'#8a5a00','opór');
+ // diagram prędkości
+ const x0=780,y0=300,kx=1.7,ky=48,Vh=ST.V*kx,dn=sk*ky,up=wv*ky;
+ c.fillStyle='#14202b';c.font='700 30px "Barlow Condensed",sans-serif';c.textAlign='left';c.fillText('RUCH WZGLĘDEM POWIETRZA I ZIEMI',720,40);
+ arrow(x0,y0,x0+Vh,y0,'#566673','prędkość lotu '+Math.round(ST.V)+' km/h');
+ c.setLineDash([6,5]);arrow(x0,y0,x0+Vh,y0+dn,'#2f6fd0');c.setLineDash([]);
+ arrow(x0+Vh,y0+dn,x0+Vh,y0+dn-up,wv>=0?'#e0592a':'#2f6fd0');
+ arrow(x0,y0,x0+Vh,y0+dn-up,'#14202b');
+ c.font='500 19px "IBM Plex Sans",sans-serif';c.fillStyle='#2f6fd0';c.fillText('opadanie w spokojnym powietrzu '+sk.toFixed(2)+' m/s',730,y0+130);
+ c.fillStyle=wv>=0?'#e0592a':'#2f6fd0';c.fillText('powietrze '+(wv>=0?'unosi się ':'opada ')+Math.abs(wv).toFixed(1)+' m/s',730,y0+150);
+ const net=wv-sk;c.fillStyle='#14202b';c.font='700 28px "Barlow Condensed",sans-serif';
+ c.fillText(net>0?'Wypadkowo: szybowiec WZNOSI się '+net.toFixed(1)+' m/s':'Wypadkowo: szybowiec OPADA '+(-net).toFixed(1)+' m/s',730,y0+185);
+ c.font='500 19px "IBM Plex Sans",sans-serif';c.fillText('Czarna linia: droga nad ziemią. Skala pionowa powiększona.',730,y0+210);
+ c.fillText('Kąt natarcia skrzydła: '+(al*180/Math.PI).toFixed(1)+'°. Wolniej to większy kąt.',730,y0+232);
+ c.fillText('Doskonałość '+(ST.V/3.6/sk).toFixed(0)+': z 1 m wysokości przelot '+(ST.V/3.6/sk).toFixed(0)+' m',730,y0+254);
+ G.vzRaw=net;G.vz+=(net-G.vz)*0.05;G.wAir=wv;
+}
+function drawPolar(){
+ const c=ix,W=520;c.clearRect(0,0,W,W);c.fillStyle='#fff';c.fillRect(0,0,W,W);
+ const x=v=>40+(v-50)/140*(W-70),y=s=>40+(s+3)/6*(W-90);
+ c.strokeStyle='#d3dce3';c.lineWidth=1;c.fillStyle='#566673';c.font='19px "IBM Plex Sans",sans-serif';c.textAlign='center';
+ for(let v=60;v<=180;v+=20){c.beginPath();c.moveTo(x(v),40);c.lineTo(x(v),W-30);c.stroke();c.fillText(v,x(v),W-14)}
+ c.textAlign='right';for(let s=-3;s<=3;s++){c.beginPath();c.moveTo(40,y(s));c.lineTo(W-30,y(s));c.stroke();c.fillText(s===0?'0':(s>0?'-'+s:'+'+(-s)),34,y(s)+6)}
+ c.textAlign='left';c.fillText('km/h →',W-90,y(0)-8);c.fillText('wznoszenie + / opadanie − [m/s]',44,26);
+ const wv=(ST.P-4)*0.75;c.lineWidth=3;
+ c.strokeStyle='#2f6fd0';c.beginPath();for(let v=62;v<=180;v+=2){const s=sink(v);v===62?c.moveTo(x(v),y(s)):c.lineTo(x(v),y(s))}c.stroke();
+ c.strokeStyle='#e0592a';c.beginPath();for(let v=62;v<=180;v+=2){const s=sink(v)-wv;v===62?c.moveTo(x(v),y(s)):c.lineTo(x(v),y(s))}c.stroke();
+ c.fillStyle='#14202b';c.beginPath();c.arc(x(ST.V),y(sink(ST.V)-wv),8,0,7);c.fill();
+ c.fillStyle='#e0592a';c.fillText('z ruchem powietrza',x(60),y(-2.2));
+ c.fillStyle='#2f6fd0';c.fillText('spokojne powietrze',x(110),y(sink(110))+34);
+ c.fillStyle='#566673';c.fillText('Ponad linią 0 szybowiec się wznosi.',44,W-44);
+}
+// ---------- Interfejs ----------
+const TXT=[
+ ['Skąd siła nośna','<ul><li>Skrzydło ustawione pod kątem natarcia odchyla strumień powietrza w dół. Reakcja to siła w górę.</li><li>Nad skrzydłem powietrze przyspiesza, ciśnienie spada. To ten sam efekt opisany inaczej.</li><li>Im wolniejszy lot, tym większy kąt natarcia potrzebny do utrzymania ciężaru.</li></ul>','<ul><li>Szybowiec nie ma silnika: jego „napędem” jest ciężar i lekkie opadanie po torze względem powietrza.</li><li>Wysokość zyskuje tylko w powietrzu, które unosi się szybciej niż on opada (około 0,6 m/s).</li><li>Przesuń suwak ruchu powietrza i patrz, jak biegunowa unosi się ponad zero.</li></ul>'],
+ ['Noszenie zboczowe','<ul><li>Wiatr trafia na zbocze i wspina się po nim. Przed zboczem i nad nim powstaje pas noszenia (pomarańczowy).</li><li>Za grzbietem powietrze opada (niebieski). Lot w tym miejscu kończy się lądowaniem.</li><li>Noszenie słabnie z wysokością, więc szybowiec ma sufit zwykle w granicach 1,5–2 wysokości wzniesienia.</li></ul>','<ul><li>Szuka nawietrznych zboczy prostopadłych do wiatru, najlepiej stromych i gładkich.</li><li>Leci wzdłuż zbocza w pasie noszenia, z kątem znoszenia pod wiatr, żeby nie zdryfować za grzbiet.</li><li>Zbyt słaby wiatr nie utrzyma szybowca. Zwiększ wiatr suwakiem i zobacz różnicę.</li></ul>'],
+ ['Termika','<ul><li>Słońce nagrzewa ciemne pola. Ciepłe powietrze odrywa się i unosi jak komin, który pulsuje i się pochyla z wiatrem.</li><li>Wokół komina powietrze opada. Pod podstawą chmury kończy się noszenie.</li><li>Autopilot wlatuje w komin, krąży i sam przesuwa koło na stronę mocniejszego noszenia.</li></ul>','<ul><li>Szuka chmur Cumulus z ciemną płaską podstawą, nagrzanych terenów, krążących ptaków i innych szybowców.</li><li>Krąży ciasno (przechył około 45°), bo komin ma 100–300 m szerokości.</li><li>Wychodzi tuż pod podstawą chmur i leci do następnego komina, szybciej w opadaniu, wolniej w noszeniu.</li></ul>'],
+ ['Fala zawietrzna','<ul><li>Stabilne powietrze przepływające przez pasmo faluje jak woda za kamieniem. Fala stoi w miejscu względem gór.</li><li>Pomarańczowe pasy to wznoszące zbocza fali, niebieskie to jej opadające części.</li><li>Pod grzbietem fali tworzy się rotor, czyli walec turbulencji przy ziemi.</li></ul>','<ul><li>Szuka soczewkowatych chmur stojących w miejscu oraz postrzępionych chmur rotorowych niżej.</li><li>Leci wzdłuż fali, w jej wznoszącej części, często na wysokość wielu kilometrów.</li><li>Rotor omija. Do fali wchodzi przez holowanie lub od góry.</li></ul>'],
+ ['Konwergencja','<ul><li>Dwa prądy powietrza zbiegają się przy ziemi. Powietrze nie ma dokąd uciec, więc unosi się wzdłuż linii.</li><li>Na szczycie powstaje rząd chmur Cumulus, a wysoko prąd rozchodzi się na boki.</li><li>Noszenie jest słabsze niż w kominie, ale ciągłe.</li></ul>','<ul><li>Szuka linii chmur, ostrej granicy mas powietrza i zmiany kierunku wiatru, np. przy froncie bryzy.</li><li>Leci prosto pod linią chmur, bez krążenia, na dużą odległość.</li><li>Ten sam trik co na zboczu: znosi się lekko, żeby zostać w pasie noszenia.</li></ul>']];
+const PAR=[{n:'Ruch powietrza w pionie',min:0,max:10,def:7},null,null,null,null];
+function setTab(i){
+ ST.tab=i;document.querySelectorAll('.tab').forEach((b,j)=>b.setAttribute('aria-selected',j===i));
+ const S=SC[i],p=i===0?PAR[0]:{n:S.pname,min:S.pmin,max:S.pmax,def:S.pdef};
+ ST.P=p.def;$('l-p').textContent=p.n;const s=$('s-p');s.min=p.min;s.max=p.max;s.value=p.def;updP();
+ ST.V=100;$('s-v').value=100;$('o-v').textContent='100 km/h';
+ setupScenario(i);resetGlider();if(!G)G={x:0,z:0,y:0,vz:0,vzRaw:0,wAir:0,trail:[],top:[],mode:'cruise',landed:false};
+ ST.t=0;FP=[];
+ if(i>0)initParticles(S);
+ $('b-circ').style.display=i===2?'':'none';$('legend').style.display=i===0?'none':'';
+ $('in-t').textContent=i===0?'Biegunowa prędkości':'Widok z góry';
+ $('lead').innerHTML='<div class="card"><h2>'+TXT[i][0]+': co widzisz</h2>'+TXT[i][1]+'</div><div class="card"><h2>Gdzie szuka pilot</h2>'+TXT[i][2]+'</div>';
+}
+function updP(){const i=ST.tab,v=+$('s-p').value;ST.P=v;
+ let t=v;if(i===0)t=((v-4)*0.75).toFixed(1)+' m/s';else if(i===1||i===3)t=v+' m/s';$('o-p').textContent=t;
+ if(i>0){setupScenario(i);const S=SC[i];S.hcv=-1}}
+const tabs=$('tabs');TABS.forEach((n,i)=>{const b=document.createElement('button');b.className='tab';b.textContent=n;b.setAttribute('role','tab');b.onclick=()=>setTab(i);tabs.appendChild(b)});
+$('s-p').oninput=updP;
+$('s-v').oninput=e=>{ST.V=+e.target.value;$('o-v').textContent=ST.V+' km/h'};
+$('s-t').oninput=e=>{ST.T=+e.target.value;$('o-t').textContent=ST.T+'×'};$('o-t').textContent='4×';
+const tog=(id,k)=>{$(id).onclick=()=>{ST[k]=!ST[k];$(id).setAttribute('aria-pressed',ST[k])}};tog('b-auto','auto');tog('b-flow','flow');tog('b-heat','heat');
+$('b-reset').onclick=()=>{ST.t=0;resetGlider()};
+function manual(){if(ST.auto){ST.auto=false;$('b-auto').setAttribute('aria-pressed','false')}}
+function toggleCirc(){if(ST.tab!==2||G.landed)return;manual();G.mode==='cruise'?enterCircle():exitCircle()}
+$('b-circ').onclick=toggleCirc;
+const hold=(id,key)=>{const b=$(id);b.onpointerdown=()=>{manual();ST.keys[key]=true};['pointerup','pointerleave','pointercancel'].forEach(e=>b['on'+e]=()=>ST.keys[key]=false)};hold('b-l','l');hold('b-r','r');
+addEventListener('keydown',e=>{const m={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d'}[e.key];
+ if(m){e.preventDefault();if(m==='l'||m==='r'||m==='u'||m==='d')manual();ST.keys[m]=true}
+ else if(e.key===' '){e.preventDefault();toggleCirc()}
+ else if(e.key==='a'||e.key==='A')$('b-auto').click();else if(e.key==='r'||e.key==='R')$('b-reset').click()});
+addEventListener('keyup',e=>{const m={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d'}[e.key];if(m)ST.keys[m]=false});
+// dźwięk wariometru
+let AC=null,osc=null,gn=null,bt=0;
+$('b-snd').onclick=()=>{ST.snd=!ST.snd;$('b-snd').setAttribute('aria-pressed',ST.snd);
+ try{if(ST.snd&&!AC){AC=new (window.AudioContext||window.webkitAudioContext)();osc=AC.createOscillator();gn=AC.createGain();gn.gain.value=0;osc.connect(gn);gn.connect(AC.destination);osc.start()}
+  if(AC&&!ST.snd)gn.gain.value=0}catch(e){ST.snd=false;$('b-snd').setAttribute('aria-pressed','false')}};
+function sound(dt){if(!ST.snd||!AC)return;const v=G.vz;bt+=dt;
+ if(v>0.2){osc.frequency.value=420+v*90;const per=0.7/(1+v*0.6);gn.gain.value=(bt%per)<per*0.5?0.05:0}
+ else if(v<-1.2){osc.frequency.value=180;gn.gain.value=0.04}else gn.gain.value=0}
+// pętla
+let last=performance.now();
+function frame(now){
+ const dt=Math.min(0.05,(now-last)/1000);last=now;
+ const S=SC[ST.tab];
+ if(ST.ctl){}
+ if(ST.tab===0){renderAirfoil();drawPolar()}
+ else{
+  let sim=dt*ST.T;const n=Math.max(1,Math.ceil(sim/0.25));
+  for(let i=0;i<n;i++){ST.t+=sim/n;stepGlider(sim/n)}
+  if(ST.flow)stepParticles(S,dt);else pc.clearRect(0,0,CW,CH);
+  renderScene(S);drawInset(S)}
+ drawVario();sound(dt);
+ $('r-alt').textContent=Math.round(G.z)+' m';$('r-v').textContent=Math.round(ST.V)+' km/h';
+ $('r-w').textContent=((G.wAir||0)>=0?'+':'')+(G.wAir||0).toFixed(1)+' m/s';
+ $('r-ld').textContent=(ST.V/3.6/(sink(ST.V))).toFixed(0);
+ requestAnimationFrame(frame)}
+G={x:0,z:0,y:0,vz:0,vzRaw:0,wAir:0,trail:[],top:[],mode:'cruise',landed:false};
+if(/f/.test(location.hash))ST.T=12;setTab(+((location.hash.match(/t(\d)/)||[0,2])[1]));requestAnimationFrame(frame);
+</script>
+</body>
+</html>
