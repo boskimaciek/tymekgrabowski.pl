@@ -11,6 +11,9 @@ body{background:var(--bg);color:var(--ink);font-family:'Archivo',sans-serif;over
 nav{position:fixed;top:1rem;left:50%;transform:translateX(-50%);z-index:200;display:flex;gap:.25rem;background:rgba(15,14,13,.88);backdrop-filter:blur(16px);border-radius:999px;padding:.35rem;border:1px solid rgba(255,255,255,.08)}
 nav button{background:none;border:none;font-family:'Archivo',sans-serif;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.5);padding:.45rem 1.1rem;border-radius:999px;cursor:pointer;transition:all .2s}
 nav button.active,nav button:hover{background:var(--lime);color:#fff}
+/* pięć zakładek: bez łamania napisów, ciaśniej na telefonie */
+nav{width:max-content;max-width:calc(100vw - .5rem);overflow-x:auto}
+nav button{white-space:nowrap;flex-shrink:0}
 
 /* ADMIN LOCK */
 .admin-lock{position:fixed;bottom:1.5rem;right:1.5rem;z-index:300;width:36px;height:36px;border-radius:50%;background:rgba(15,14,13,.15);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.85rem;transition:all .3s;opacity:.25}
@@ -214,6 +217,10 @@ td .time-edit{font-family:'JetBrains Mono',monospace;font-size:.65rem;border:non
   .apps-bento{grid-template-columns:1fr}.ideas-grid{grid-template-columns:1fr}
   nav button{padding:.4rem .7rem;font-size:.65rem}
 }
+@media(max-width:480px){
+  nav{gap:0;padding:.25rem}
+  nav button{padding:.45rem .4rem;font-size:.6rem;letter-spacing:.01em}
+}
 
 
 
@@ -309,3 +316,4 @@ td .time-edit{font-family:'JetBrains Mono',monospace;font-size:.65rem;border:non
 /* gry osadzone w ramce */
 .game-frame{width:100%;height:min(80vh,900px);min-height:520px;border:2px solid var(--border);border-radius:12px;background:#fff}
 .alma-frame{width:100%;height:calc(100vh - 7rem);min-height:640px;border:2px solid var(--border);border-radius:12px;background:#E9D9B6}
+.titanic-frame{width:100%;height:calc(100vh - 7rem);min-height:640px;border:2px solid var(--border);border-radius:12px;background:#0a1228}

@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Titanic dostaje np</title>
+<style>
+:root{color-scheme:dark;--night:#0a1228;--ink:#17223b;--paper:#fbf8ee;--red:#c8231f;--gold:#ffd54a;--ice:#e8f6ff;--muted:#aebbd6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--night);color:var(--ice);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{text-align:center;padding:18px 14px 8px}
+h1{margin:0;font-size:clamp(22px,4vw,36px);line-height:1.15}
+h1 b{color:#ff6b61}
+header p{margin:6px 0 0;color:var(--muted);font-size:15px}
+</style>
+<header>
+  <h1>Titanic, jesteś nieprzygotowany: <b>np!</b></h1>
+  <p>Kliknij: kartkę „np”, statek, któryś komin, górę lodową albo wodę.</p>
+</header>
+
+<style>
+.scene{max-width:1100px;margin:0 auto;padding:0 8px}
+.scene svg{display:block;width:100%;height:auto;border-radius:14px}
+.hot{cursor:pointer;outline:none}
+.hot .glow{transition:stroke .15s}
+.hot:hover .glow,.hot:focus .glow,.lit .glow{stroke:var(--gold);stroke-width:5}
+.hot:hover .wave,.hot:focus .wave{stroke:var(--gold)}
+.np-bob{animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.deco{pointer-events:none}
+</style>
+<div class="scene">
+<svg viewBox="0 0 1000 640" role="group" aria-label="Góra lodowa jako nauczycielka wręcza Titanicowi kartkę z napisem np">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050b1c"/><stop offset="1" stop-color="#233a6b"/></linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14597a"/><stop offset="1" stop-color="#04182b"/></linearGradient>
+    <linearGradient id="berg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#9fd0ea"/></linearGradient>
+  </defs>
+  <rect width="1000" height="640" fill="url(#sky)"/>
+  <g fill="#fff" class="deco">
+    <circle cx="35" cy="45" r="2"/><circle cx="110" cy="22" r="1.3"/><circle cx="190" cy="66" r="1.6"/><circle cx="262" cy="30" r="1"/><circle cx="352" cy="58" r="2"/><circle cx="402" cy="120" r="1.2"/><circle cx="505" cy="150" r="1.7"/><circle cx="580" cy="115" r="1"/><circle cx="660" cy="168" r="1.8"/><circle cx="720" cy="120" r="1.1"/><circle cx="925" cy="40" r="1.9"/><circle cx="968" cy="135" r="1.2"/><circle cx="890" cy="102" r="1"/><circle cx="25" cy="190" r="1.2"/><circle cx="470" cy="215" r="1"/><circle cx="560" cy="245" r="1.4"/><circle cx="950" cy="220" r="1.5"/><circle cx="85" cy="260" r="1"/>
+  </g>
+
+  <!-- dym tylko z trzech kominów: czwarty był atrapą -->
+  <g fill="#8e99b3" opacity=".45" class="deco">
+    <circle cx="148" cy="170" r="14"/><circle cx="120" cy="158" r="18"/><circle cx="88" cy="150" r="21"/>
+    <circle cx="232" cy="172" r="13"/><circle cx="206" cy="162" r="16"/>
+    <circle cx="316" cy="173" r="12"/><circle cx="292" cy="164" r="15"/>
+  </g>
+
+  <g class="hot" data-open="kominy" tabindex="0" role="button" aria-label="Kominy: co by było, gdyby Titanic nie zatonął">
+    <title>Kominy: co by było, gdyby nie zatonął?</title>
+    <g fill="#dca445" stroke="#6d4a12" stroke-width="2">
+      <path class="glow" d="M165,282 L151,185 L195,185 L209,282Z"/>
+      <path class="glow" d="M247,282 L233,185 L277,185 L291,282Z"/>
+      <path class="glow" d="M329,282 L315,185 L359,185 L373,282Z"/>
+      <path class="glow" d="M411,282 L397,185 L441,185 L455,282Z"/>
+    </g>
+    <g fill="#15151a" class="deco">
+      <path d="M151,185 L195,185 L199,212 L155,212Z"/><path d="M233,185 L277,185 L281,212 L237,212Z"/><path d="M315,185 L359,185 L363,212 L319,212Z"/><path d="M397,185 L441,185 L445,212 L401,212Z"/>
+    </g>
+  </g>
+
+  <g class="hot" data-open="titanic" tabindex="0" role="button" aria-label="Titanic: co zawiodło">
+    <title>Titanic: co zawiodło?</title>
+    <g stroke="#b9c4da" stroke-width="3" fill="none">
+      <path d="M92,332 L80,200"/><path d="M545,330 L533,185"/>
+      <path d="M80,200 L533,185 L598,330 M80,200 L55,340" stroke-width="1"/>
+    </g>
+    <rect x="526" y="228" width="22" height="12" rx="3" fill="#b9c4da"/>
+    <rect class="glow" x="140" y="279" width="350" height="24" fill="#f2efe4"/>
+    <rect class="glow" x="115" y="302" width="410" height="30" fill="#fffdf4"/>
+    <path d="M150,291 H480 M128,317 H512" stroke="#3b4a6b" stroke-width="8" stroke-dasharray="7 9"/>
+    <g fill="#8a5a2b"><path d="M150,272 h34 q-4,10 -17,10 t-17,-10z"/><path d="M200,272 h34 q-4,10 -17,10 t-17,-10z"/><path d="M470,272 h26 q-3,10 -13,10 t-13,-10z"/></g>
+    <path class="glow" d="M50,338 L170,338 L180,330 L602,330 L584,462 L112,462 C80,450 54,405 50,338Z" fill="#17171d" stroke="#05050a" stroke-width="2"/>
+    <path d="M55,350 L599,343" stroke="#d9b25a" stroke-width="3"/>
+    <path d="M82,415 L591,412 L584,462 L112,462Z" fill="#9c2f27"/>
+    <path d="M92,368 H475 M100,386 H475" stroke="#ffe08a" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 21"/>
+    <text x="215" y="411" fill="#fff" font-size="19" letter-spacing="9" font-weight="700">TITANIC</text>
+    <!-- mina ucznia -->
+    <ellipse cx="520" cy="370" rx="14" ry="17" fill="#fff"/><ellipse cx="556" cy="368" rx="14" ry="17" fill="#fff"/>
+    <circle cx="526" cy="364" r="6" fill="#111"/><circle cx="562" cy="362" r="6" fill="#111"/>
+    <path d="M506,348 L528,342 M550,340 L572,346" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    <path d="M513,402 q8,-9 16,0 t16,0 t16,0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    <path d="M492,346 q-12,18 0,22 q12,-4 0,-22z" fill="#7fd0ff"/>
+  </g>
+
+  <g class="hot" data-open="gora" tabindex="0" role="button" aria-label="Góra lodowa: noc minuta po minucie">
+    <title>Góra lodowa: minuta po minucie</title>
+    <circle class="glow" cx="845" cy="100" r="23" fill="#fff" stroke="#7fb4d4" stroke-width="3"/>
+    <path class="glow" d="M668,445 L705,362 L738,332 L752,252 L788,218 L812,142 L842,108 L874,170 L896,188 L915,262 L952,300 L964,358 L998,445Z" fill="url(#berg)" stroke="#7fb4d4" stroke-width="3"/>
+    <path d="M842,112 L826,205 L788,222 M915,262 L895,345 L940,430 M752,255 L775,360 L742,430" fill="none" stroke="#9cc9e2" stroke-width="3"/>
+    <g fill="none" stroke="#2c3f63" stroke-width="5" stroke-linecap="round">
+      <circle cx="814" cy="254" r="25" fill="#fff"/><circle cx="874" cy="254" r="25" fill="#fff"/>
+      <path d="M839,252 q5,-6 10,0 M789,250 L772,242 M899,250 L915,242"/>
+      <path d="M792,214 L836,230 M896,214 L852,230"/>
+      <path d="M818,315 q27,-10 55,2"/>
+    </g>
+    <circle cx="808" cy="256" r="6" fill="#17223b"/><circle cx="868" cy="256" r="6" fill="#17223b"/>
+  </g>
+
+  <g class="hot" data-open="np" tabindex="0" role="button" aria-label="Kartka np: zderzenie, zatonięcie i szalupy">
+    <title>NP: za co ta uwaga?</title>
+    <g class="np-bob">
+      <path d="M755,352 Q718,346 712,290" fill="none" stroke="#7fb4d4" stroke-width="28" stroke-linecap="round"/>
+      <path d="M755,352 Q718,346 712,290" fill="none" stroke="#e4f5ff" stroke-width="21" stroke-linecap="round"/>
+      <g transform="rotate(-7 655 265)">
+        <rect class="glow" x="604" y="205" width="104" height="120" rx="5" fill="#fbf8ee" stroke="#c8231f" stroke-width="3"/>
+        <path d="M614,232 H698 M614,252 H698 M614,272 H698 M614,292 H698" stroke="#bcd3ea" stroke-width="1.5"/>
+        <text x="656" y="282" text-anchor="middle" font-size="70" font-weight="700" fill="#c8231f" font-family="'Bradley Hand','Segoe Print','Comic Sans MS',cursive">np</text>
+        <text x="656" y="314" text-anchor="middle" font-size="11.5" fill="#c8231f">nieprzygotowanie</text>
+      </g>
+      <circle cx="713" cy="284" r="16" fill="#e4f5ff" stroke="#7fb4d4" stroke-width="3"/>
+    </g>
+  </g>
+
+  <g class="hot" data-open="woda" tabindex="0" role="button" aria-label="Woda: ofiary, teorie spiskowe, ostatni utwór i najbliższe statki">
+    <title>Woda: ofiary, teorie, muzyka, statki</title>
+    <path class="glow" d="M0,430 q25,-12 50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 V640 H0Z" fill="url(#sea)"/>
+    <path class="wave" d="M40,500 q20,-9 40,0 t40,0 M300,540 q20,-9 40,0 t40,0 M150,600 q20,-9 40,0 t40,0 M470,485 q20,-9 40,0 t40,0 M520,590 q20,-9 40,0 t40,0" fill="none" stroke="#5fa8c9" stroke-width="3" stroke-linecap="round"/>
+  </g>
+
+  <g class="hot" data-open="gora" aria-hidden="true">
+    <title>Góra lodowa: minuta po minucie</title>
+    <path class="glow" d="M668,445 L998,445 L1000,540 L955,600 L880,628 L790,610 L700,632 L650,560 L625,500Z" fill="#a9dcf2" opacity=".34"/>
+  </g>
+
+  <g class="deco" font-size="21" font-weight="600">
+    <path d="M440,16 H790 a14,14 0 0 1 14,14 V66 a14,14 0 0 1 -14,14 H775 L808,106 L735,80 H440 a14,14 0 0 1 -14,-14 V30 a14,14 0 0 1 14,-14Z" fill="#fff"/>
+    <text x="615" y="43" text-anchor="middle" fill="#17223b">Titanic! Znowu nieprzygotowany?</text>
+    <text x="615" y="69" text-anchor="middle" fill="#c8231f">Siadaj. Np!</text>
+    <path d="M314,96 H580 a14,14 0 0 1 14,14 V150 a14,14 0 0 1 -14,14 H556 L548,205 L522,164 H314 a14,14 0 0 1 -14,-14 V110 a14,14 0 0 1 14,-14Z" fill="#fff"/>
+    <text x="447" y="125" text-anchor="middle" fill="#17223b">Ale proszę pani, ja jestem</text>
+    <text x="447" y="151" text-anchor="middle" fill="#17223b">niezatapialny…</text>
+  </g>
+</svg>
+</div>
+
+<style>
+nav{display:flex;flex-wrap:wrap;justify-content:center;padding:10px 8px 24px}
+nav button{margin:4px;background:#1b2a4d;color:var(--ice);border:1px solid #44598a;border-radius:999px;padding:8px 15px;min-height:42px}
+nav button:hover,nav button:focus{border-color:var(--gold);color:var(--gold)}
+</style>
+<nav aria-label="Działy">
+  <button data-open="np">📕 Kartka „np”</button>
+  <button data-open="titanic">🚢 Titanic</button>
+  <button data-open="kominy">🏭 Kominy</button>
+  <button data-open="gora">🧊 Góra lodowa</button>
+  <button data-open="woda">🌊 Woda</button>
+</nav>
+
+<style>
+#overlay{display:none;position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(3,7,18,.78);z-index:10;padding:16px;align-items:center;justify-content:center}
+#overlay.open{display:flex}
+.sheet{position:relative;width:100%;max-width:720px;height:100%;max-height:760px;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);border-radius:12px;overflow:hidden}
+.close{position:absolute;top:10px;right:10px;width:42px;height:42px;border-radius:50%;border:2px solid var(--red);background:var(--paper);color:var(--red);font-size:22px;line-height:1;z-index:2}
+.panel{display:none;flex-direction:column;min-height:0;flex:1}
+.panel.on{display:flex}
+.panel h2{margin:0;padding:18px 62px 4px 22px;font-size:23px;line-height:1.25}
+.panel .sub{margin:0;padding:0 22px 8px;color:var(--red);font-size:14px}
+.tabs{display:flex;flex-wrap:wrap;padding:0 18px;border-bottom:2px solid var(--red)}
+.tabs button{margin:0 4px 8px;background:transparent;border:1px solid #c9c2ad;color:var(--ink);border-radius:8px;padding:6px 11px;font-size:14px}
+.tabs button[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.body{overflow:auto;-webkit-overflow-scrolling:touch;flex:1;padding:6px 22px 26px}
+.tab{display:none}.tab.on{display:block}
+.body h3{font-size:17px;margin:18px 0 6px}
+.body p{margin:9px 0}
+.body ul,.body ol{padding-left:20px;margin:9px 0}
+.body li{margin:6px 0}
+.note{border-left:4px solid var(--red);background:#f4ecd8;padding:9px 13px;margin:14px 0;font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
+th,td{text-align:right;padding:7px 6px;border-bottom:1px solid #d6cfba}
+th:first-child,td:first-child{text-align:left}
+.big{display:flex;flex-wrap:wrap;margin:10px -6px}
+.big div{flex:1 1 140px;margin:6px;padding:10px;border:1px solid #d6cfba;border-radius:10px;text-align:center}
+.big strong{display:block;font-size:27px;line-height:1.2}
+.timeline{list-style:none;padding:0!important}
+.timeline li{display:flex;margin:0!important;padding:9px 0;border-bottom:1px solid #e1dac6}
+.timeline time{flex:0 0 76px;font-weight:700;color:var(--red);font-variant-numeric:tabular-nums}
+.timeline span{flex:1;min-width:0}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:5px;padding:1px 7px;margin-left:4px;background:#e8d9d6;color:#8d1714}
+.tag.some{background:#f3e3b3;color:#6a4b00}
+.bulk{width:100%;height:auto;margin:8px 0}
+</style>
+
+<div id="overlay">
+<div class="sheet" role="dialog" aria-modal="true" aria-label="Informacje o Titanicu">
+<button class="close" aria-label="Zamknij">×</button>
+
+<section class="panel" id="p-np">
+  <h2>Uwaga w dzienniku: np</h2>
+  <p class="sub">Uczeń: RMS Titanic · Przedmiot: nawigacja · Data: 14/15 kwietnia 1912</p>
+  <div class="tabs">
+    <button>Zderzenie</button><button>Zatonięcie</button><button>Szalupy</button><button>Ostrzeżenia</button><button>Ratunek</button>
+  </div>
+  <div class="body">
+    <div class="tab">
+      <h3>14 kwietnia, godz. 23:40</h3>
+      <p>Obserwator Frederick Fleet z bocianiego gniazda zauważa przed dziobem ciemny kształt, uderza trzy razy w dzwon i dzwoni na mostek: góra lodowa na wprost!</p>
+      <p>Pierwszy oficer William Murdoch każe skręcić, zatrzymać i cofnąć maszyny oraz zamknąć grodzie wodoszczelne. Mija około pół minuty. Dziób zaczyna odchodzić w lewo, ale za późno: góra ociera się o <b>prawą burtę</b> poniżej linii wody.</p>
+      <p>Wielu pasażerów poczuło tylko lekkie drżenie. Część poszła spać dalej.</p>
+      <div class="note">Noc była bezksiężycowa, a morze gładkie jak stół. Bez fal rozbijających się u podstawy góry trudno ją było dostrzec.</div>
+    </div>
+    <div class="tab">
+      <h3>2 godziny i 40 minut</h3>
+      <ul>
+        <li>Woda zalewa sześć przednich przedziałów. Statek mógł przetrwać zalanie najwyżej czterech z przodu.</li>
+        <li>Około północy konstruktor Thomas Andrews ocenia, że Titanic ma przed sobą godzinę, może dwie.</li>
+        <li>Dziób zanurza się coraz głębiej, rufa unosi się nad wodę.</li>
+        <li>Około 2:18 gasną światła, a kadłub przełamuje się.</li>
+        <li><b>15 kwietnia o 2:20</b> rufa znika pod wodą.</li>
+      </ul>
+      <p>Wrak leży na głębokości około 3800 m. Odnaleziono go dopiero w 1985 roku.</p>
+    </div>
+    <div class="tab">
+      <h3>Łodzie odpływały niepełne</h3>
+      <div class="big">
+        <div><strong>ok. 2200</strong>osób na pokładzie</div>
+        <div><strong>1178</strong>miejsc w 20 szalupach</div>
+        <div><strong>ok. 710</strong>uratowanych</div>
+      </div>
+      <p>Miejsc było dla około połowy ludzi, a i tak <b>ponad 400 pozostało pustych</b>.</p>
+      <ul>
+        <li>Łódź nr 7, pierwsza spuszczona: około 28 osób na 65 miejsc.</li>
+        <li>Łódź nr 1: tylko 12 osób na 40 miejsc.</li>
+      </ul>
+      <h3>Dlaczego?</h3>
+      <ul>
+        <li>Na początku wielu nie wierzyło, że statek tonie. Ciepły pokład wydawał się bezpieczniejszy niż mała łódka.</li>
+        <li>Nie przeprowadzono ćwiczeń ewakuacyjnych.</li>
+        <li>Część załogi obawiała się, że pełne łodzie załamią się przy opuszczaniu.</li>
+        <li>Na lewej burcie zasadę „kobiety i dzieci najpierw” stosowano jak „tylko kobiety i dzieci”.</li>
+        <li>Po zatonięciu większość łodzi nie wróciła po ludzi w wodzie, z obawy przed wywróceniem.</li>
+      </ul>
+      <div class="note">Przepisy były spełnione! Liczbę łodzi uzależniano od tonażu statku, a nie od liczby ludzi.</div>
+    </div>
+    <div class="tab">
+      <h3>Nieodrobione zadania domowe</h3>
+      <ul>
+        <li>14 kwietnia inne statki kilka razy ostrzegały przed lodem.</li>
+        <li>O 21:40 parowiec Mesaba nadał ostrzeżenie o wielkim polu lodowym. Nie dotarło na mostek.</li>
+        <li>Około 22:55 radiooperator statku Californian zaczął nadawać, że utknęli w lodzie. Zapracowany operator Titanica uciszył go.</li>
+        <li>Titanic mimo ostrzeżeń płynął około 22 węzłów (ok. 41 km/h).</li>
+      </ul>
+    </div>
+    <div class="tab">
+      <h3>Pomoc przyszła po czasie</h3>
+      <ul>
+        <li>Radiooperatorzy Jack Phillips i Harold Bride nadawali sygnały CQD i SOS niemal do końca.</li>
+        <li>Statek Carpathia ruszył na pomoc z odległości około 107 km i dotarł około 4:00.</li>
+        <li>Rozbitków z łodzi zabierano od 4:10 do około 8:30.</li>
+        <li>18 kwietnia Carpathia przywiozła ocalałych do Nowego Jorku.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="p-titanic">
+  <h2>Titanic odpowiada przy tablicy</h2>
+  <p class="sub">Największy liniowiec swoich czasów, 269 m długości</p>
+  <div class="tabs"><button>Co zawiodło</button><button>Dlaczego zatonął</button><button>Gdyby uderzył dziobem</button></div>
+  <div class="body">
+    <div class="tab">
+      <p>Nie jedna rzecz, tylko cały łańcuch:</p>
+      <ul>
+        <li><b>Prędkość:</b> prawie pełna para na wodach z lodem.</li>
+        <li><b>Łączność:</b> ostrzeżenia nie zawsze trafiały na mostek, a radiooperatorzy mieli mnóstwo prywatnych depesz pasażerów.</li>
+        <li><b>Obserwacja:</b> w bocianim gnieździe nie było lornetek (czy by pomogły, to sprawa sporna).</li>
+        <li><b>Grodzie:</b> przegrody wodoszczelne nie sięgały dość wysoko.</li>
+        <li><b>Szalupy:</b> 20 sztuk, za mało dla wszystkich.</li>
+        <li><b>Ewakuacja:</b> brak ćwiczeń i chaos organizacyjny.</li>
+        <li><b>Materiały (hipoteza):</b> część nitów mogła być słabej jakości i łatwiej pękała w lodowatej wodzie.</li>
+        <li><b>Pewność siebie:</b> wiara, że taki statek jest praktycznie niezatapialny.</li>
+      </ul>
+    </div>
+    <div class="tab">
+      <p>Lód nie rozpruł burty jedną wielką dziurą. Wygiął blachy i rozerwał nity, tworząc wąskie szczeliny rozłożone na około 90 m. Ich łączną powierzchnię szacuje się na zaledwie około 1,1 m².</p>
+      <svg class="bulk" viewBox="0 0 640 130" role="img" aria-label="Schemat 16 przedziałów: sześć przy dziobie zalanych">
+        <path d="M10,30 H630 L610,100 H45 Q15,80 10,30Z" fill="#fff" stroke="#17223b" stroke-width="3"/>
+        <path d="M385,31 H628 L610,98 H385Z" fill="#6bb6e0"/>
+        <path d="M60,45V99 M99,45V99 M138,45V99 M177,45V99 M216,45V99 M255,45V99 M294,45V99 M345,45V99 M385,45V99 M425,45V99 M465,45V99 M505,45V99 M545,45V99 M578,45V99 M602,45V99" stroke="#17223b" stroke-width="3"/>
+        <text x="505" y="20" text-anchor="middle" font-size="15" fill="#17223b">6 zalanych przedziałów</text>
+        <text x="600" y="122" text-anchor="middle" font-size="14" fill="#17223b">dziób</text>
+        <text x="50" y="122" text-anchor="middle" font-size="14" fill="#17223b">rufa</text>
+      </svg>
+      <p>Statek miał 16 przedziałów. Utrzymałby się przy zalaniu dwóch dowolnych sąsiednich albo czterech pierwszych. Lód uszkodził sześć.</p>
+      <p>Ciężka woda pociągnęła dziób w dół i zaczęła przelewać się górą do kolejnych przedziałów, jak w foremce do lodu przechylonej pod kranem. Pompy mogły tylko opóźnić koniec.</p>
+    </div>
+    <div class="tab">
+      <p><b>Prawdopodobnie by nie zatonął.</b> Tak zeznał przed brytyjską komisją Edward Wilding z biura konstrukcyjnego stoczni Harland and Wolff.</p>
+      <ul>
+        <li>Dziób zostałby zmiażdżony na długości około 25–30 m.</li>
+        <li>Zalane byłyby tylko pierwsze przedziały, więc statek mógłby utrzymać się na wodzie.</li>
+        <li>Wstrząs byłby potężny. Wiele osób śpiących w przedniej części, głównie z załogi, mogłoby zginąć.</li>
+      </ul>
+      <div class="note">To hipoteza, nie pewnik. Oficer Murdoch nie mógł celowo wbić statku w górę lodową: próba ominięcia jej była naturalną reakcją.</div>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="p-kominy">
+  <h2>Co by było, gdyby nie zatonął?</h2>
+  <p class="sub">Uwaga: to gdybanie oparte na losach statków siostrzanych</p>
+  <div class="tabs"><button>Dalsze losy statku</button><button>Co zmieniłoby się w świecie</button><button>Sekret kominów</button></div>
+  <div class="body">
+    <div class="tab">
+      <ul class="timeline">
+        <li><time>1912</time><span>W środę 17 kwietnia dopływa do Nowego Jorku. Dziennikarze piszą o udanym dziewiczym rejsie i szybko zajmują się czymś innym.</span></li>
+        <li><time>1912–14</time><span>Kursuje przez Atlantyk razem z bliźniaczym Olympikiem.</span></li>
+        <li><time>1914–18</time><span>Pewnie trafia na wojnę jako transportowiec wojska (jak Olympic) albo statek szpitalny (jak Britannic, który w 1916 r. zatonął po wejściu na minę).</span></li>
+        <li><time>lata 20.</time><span>Jeśli przetrwa wojnę, wraca do wożenia pasażerów.</span></li>
+        <li><time>lata 30.</time><span>Przestarzały, w czasie wielkiego kryzysu idzie na złom. Olympic wycofano w 1935 r.</span></li>
+      </ul>
+      <p>Dziś znaliby go głównie miłośnicy statków.</p>
+    </div>
+    <div class="tab">
+      <ul>
+        <li>Konwencja o bezpieczeństwie życia na morzu (SOLAS, 1914) powstałaby zapewne później, być może po innej katastrofie.</li>
+        <li>Tak samo szalupy dla wszystkich, całodobowy nasłuch radiowy i Międzynarodowy Patrol Lodowy.</li>
+        <li>Prawdopodobnie przeżyliby m.in. John Jacob Astor IV, Benjamin Guggenheim, Isidor i Ida Straus oraz dziennikarz W.T. Stead.</li>
+        <li>Nie byłoby poszukiwań wraku ani słynnego filmu z 1997 roku.</li>
+        <li>A góra lodowa nie miałaby komu wstawić „np”.</li>
+      </ul>
+    </div>
+    <div class="tab">
+      <p>Titanic miał cztery kominy, ale <b>tylko trzy odprowadzały dym z kotłów</b>.</p>
+      <p>Czwarty, najbliżej rufy, służył głównie do wentylacji. Dodawał też statkowi wyglądu potęgi i elegancji. Dlatego na rysunku z czwartego nie leci dym.</p>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="p-gora">
+  <h2>Pani Góra Lodowa: minuta po minucie</h2>
+  <p class="sub">Czas pokładowy. Godziny są przybliżone, źródła różnią się o kilka minut.</p>
+  <div class="tabs"><button>Przed zderzeniem</button><button>Noc katastrofy</button><button>Po zatonięciu</button></div>
+  <div class="body">
+    <div class="tab">
+      <ul class="timeline">
+        <li><time>10.04</time><span>Titanic wypływa z Southampton, potem zawija do Cherbourga.</span></li>
+        <li><time>11.04</time><span>Ostatni port: Queenstown w Irlandii. Dalej na Nowy Jork.</span></li>
+        <li><time>14.04</time><span>Przez cały dzień przychodzą ostrzeżenia o lodzie.</span></li>
+        <li><time>21:40</time><span>Mesaba ostrzega przed polem lodowym. Depesza nie trafia na mostek.</span></li>
+        <li><time>22:00</time><span>Fleet i Reginald Lee obejmują wachtę w bocianim gnieździe.</span></li>
+        <li><time>22:55</time><span>Californian próbuje przekazać, że stoi w lodzie. Operator Titanica go ucisza.</span></li>
+        <li><time>23:30</time><span>Operator Californiana wyłącza radio i idzie spać.</span></li>
+      </ul>
+    </div>
+    <div class="tab">
+      <ul class="timeline">
+        <li><time>23:39</time><span>Trzy uderzenia w dzwon: góra lodowa na wprost!</span></li>
+        <li><time>23:40</time><span>Zderzenie prawą burtą. Zamykają się grodzie.</span></li>
+        <li><time>23:50</time><span>W przedniej części woda sięga już ponad 4 m nad stępkę.</span></li>
+        <li><time>00:00</time><span>Kapitan Edward Smith i Andrews znają wyrok: statek zatonie.</span></li>
+        <li><time>00:05</time><span>Rozkaz przygotowania szalup i zebrania pasażerów.</span></li>
+        <li><time>00:15</time><span>Pierwsze wezwanie pomocy CQD. Mniej więcej wtedy zaczyna grać orkiestra.</span></li>
+        <li><time>00:25</time><span>Carpathia odbiera wezwanie i zawraca. Do łodzi najpierw kobiety i dzieci.</span></li>
+        <li><time>00:45</time><span>Spuszczona pierwsza łódź (nr 7). W niebo leci pierwsza rakieta.</span></li>
+        <li><time>00:55</time><span>Odpływa łódź nr 5.</span></li>
+        <li><time>01:05</time><span>Łódź nr 1 odpływa z 12 osobami.</span></li>
+        <li><time>01:15</time><span>Woda dochodzi do nazwy statku na dziobie. Przechył rośnie.</span></li>
+        <li><time>01:30</time><span>Narasta panika. Łodzie są teraz coraz pełniejsze.</span></li>
+        <li><time>01:45</time><span>Carpathia odbiera jedną z ostatnich wyraźnych depesz: maszynownia zalana aż po kotły.</span></li>
+        <li><time>02:05</time><span>Spuszczona ostatnia łódź z żurawików (składana D). Kapitan zwalnia radiooperatorów ze służby.</span></li>
+        <li><time>02:15</time><span>Dziób gwałtownie się zanurza, wali się pierwszy komin. Fale porywają łodzie składane A i B.</span></li>
+        <li><time>02:18</time><span>Gasną światła. Kadłub pęka na dwie części.</span></li>
+        <li><time>02:20</time><span>Rufa znika pod wodą.</span></li>
+      </ul>
+    </div>
+    <div class="tab">
+      <ul class="timeline">
+        <li><time>ok. 3:00</time><span>Łódź nr 14 oficera Harolda Lowe’a wraca szukać żywych w wodzie.</span></li>
+        <li><time>3:30</time><span>Rozbitkowie widzą rakiety Carpathii.</span></li>
+        <li><time>4:10</time><span>Carpathia przyjmuje pierwszą łódź (nr 2).</span></li>
+        <li><time>8:30</time><span>Ostatnia łódź na pokładzie Carpathii. Na miejsce dociera Californian.</span></li>
+        <li><time>8:50</time><span>Carpathia rusza do Nowego Jorku.</span></li>
+        <li><time>18.04</time><span>Ocaleni schodzą na ląd.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="p-woda">
+  <h2>To, co zostało w wodzie</h2>
+  <p class="sub">Północny Atlantyk, temperatura wody około −2°C</p>
+  <div class="tabs"><button>Ofiary</button><button>Teorie spiskowe</button><button>Ostatni utwór</button><button>Najbliższe statki</button></div>
+  <div class="body">
+    <div class="tab">
+      <p><b>Zginęło około 1500 osób</b> (zależnie od źródła 1490–1517). Większość nie utonęła od razu, lecz zmarła z wychłodzenia.</p>
+      <table>
+        <tr><th>Grupa</th><th>Na pokładzie</th><th>Ocaleni</th><th>%</th></tr>
+        <tr><td>I klasa</td><td>325</td><td>203</td><td>62%</td></tr>
+        <tr><td>II klasa</td><td>285</td><td>118</td><td>41%</td></tr>
+        <tr><td>III klasa</td><td>706</td><td>178</td><td>25%</td></tr>
+        <tr><td>Załoga</td><td>885</td><td>212</td><td>24%</td></tr>
+        <tr><td><b>Razem</b></td><td><b>2201</b></td><td><b>711</b></td><td><b>32%</b></td></tr>
+      </table>
+      <p style="font-size:13px">Liczby według brytyjskiej komisji śledczej z 1912 r. Inne zestawienia nieco się różnią.</p>
+    </div>
+    <div class="tab">
+      <h3>Podmieniono go z Olympikiem <span class="tag">obalone</span></h3>
+      <p>Miało chodzić o wyłudzenie odszkodowania. Tymczasem na śrubie wraku widać numer 401, czyli numer stoczniowy Titanica (Olympic miał 400).</p>
+      <h3>J.P. Morgan pozbył się rywali <span class="tag">brak dowodów</span></h3>
+      <p>Bankier miał zatopić statek z przeciwnikami planów utworzenia Rezerwy Federalnej na pokładzie.</p>
+      <h3>Klątwa mumii <span class="tag">obalone</span></h3>
+      <p>W ładunku nie było żadnej mumii.</p>
+      <h3>Torpeda z niemieckiego okrętu <span class="tag">brak dowodów</span></h3>
+      <p>Wojna jeszcze się nie zaczęła, a uszkodzenia i relacje świadków wskazują na lód.</p>
+      <h3>Zatopił go pożar węgla <span class="tag some">ziarno prawdy</span></h3>
+      <p>W jednym z zasobników węgiel naprawdę się tlił. Czy osłabił konstrukcję na tyle, by miało to znaczenie, pozostaje sporne.</p>
+      <h3>Przepowiedziała to książka <span class="tag some">zbieg okoliczności</span></h3>
+      <p>W 1898 r. Morgan Robertson opisał wielki statek „Titan”, który zderza się z górą lodową w kwietniu.</p>
+    </div>
+    <div class="tab">
+      <p>Orkiestra pod kierunkiem <b>Wallace’a Hartleya</b> grała, by uspokajać ludzi. Żaden z ośmiu muzyków nie przeżył.</p>
+      <h3>Co zagrali na końcu? Tego nie wiadomo na pewno.</h3>
+      <ul>
+        <li><b>„Nearer, My God, to Thee”</b> (po polsku „Być bliżej Ciebie chcę”): najbardziej znana wersja, pamiętana przez część ocalałych.</li>
+        <li><b>„Songe d’Automne”</b>: walc Archibalda Joyce’a. Radiooperator Harold Bride wspominał utwór „Autumn”, który często utożsamia się z tym walcem.</li>
+      </ul>
+    </div>
+    <div class="tab">
+      <table>
+        <tr><th>Statek</th><th>Odległość</th></tr>
+        <tr><td><b>Californian</b></td><td>ok. 10–37 km (sporne)</td></tr>
+        <tr><td><b>Mount Temple</b></td><td>ok. 90 km</td></tr>
+        <tr><td><b>Carpathia</b></td><td>ok. 107 km</td></tr>
+        <tr><td><b>Frankfurt</b></td><td>ok. 280 km</td></tr>
+        <tr><td><b>Olympic</b></td><td>ok. 900 km</td></tr>
+      </table>
+      <ul>
+        <li><b>Californian</b> był najbliżej. Radio było wyłączone, a załoga widziała rakiety, lecz nie ruszyła na pomoc. Dotarł dopiero około 8:30.</li>
+        <li><b>Mount Temple</b> musiał przedzierać się przez lód.</li>
+        <li><b>Carpathia</b> pod dowództwem Arthura Rostrona gnała przez lodowe pole i uratowała rozbitków.</li>
+        <li>Z Titanica widziano też światła w odległości kilku mil. Do dziś trwa spór, czy był to Californian, czy inny „statek widmo”.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</div>
+</div>
+
+<script>
+(function(){
+  var overlay=document.getElementById('overlay'),closeBtn=overlay.querySelector('.close'),last=null;
+  function showTab(panel,i){
+    var b=panel.querySelectorAll('.tabs button'),t=panel.querySelectorAll('.tab');
+    for(var k=0;k<t.length;k++){t[k].classList.toggle('on',k===i);b[k].setAttribute('aria-selected',k===i?'true':'false');}
+    panel.querySelector('.body').scrollTop=0;
+  }
+  function open(key,from){
+    var panels=overlay.querySelectorAll('.panel');
+    for(var k=0;k<panels.length;k++)panels[k].classList.toggle('on',panels[k].id==='p-'+key);
+    showTab(document.getElementById('p-'+key),0);
+    last=from;overlay.classList.add('open');closeBtn.focus();
+  }
+  function close(){overlay.classList.remove('open');if(last&&last.blur)last.blur();}
+  Array.prototype.forEach.call(document.querySelectorAll('[data-open]'),function(el){
+    el.addEventListener('click',function(){open(el.getAttribute('data-open'),el);});
+    if(el.tagName.toLowerCase()!=='button')el.addEventListener('keydown',function(e){
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();open(el.getAttribute('data-open'),el);}
+    });
+  });
+  Array.prototype.forEach.call(overlay.querySelectorAll('.panel'),function(panel){
+    Array.prototype.forEach.call(panel.querySelectorAll('.tabs button'),function(b,i){
+      b.addEventListener('click',function(){showTab(panel,i);});
+    });
+  });
+  closeBtn.addEventListener('click',close);
+  overlay.addEventListener('click',function(e){if(e.target===overlay)close();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+})();
+</script>
+</body>
+</html>

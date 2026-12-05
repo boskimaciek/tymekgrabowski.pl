@@ -13,7 +13,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎂%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Archivo:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/style.css?v=20261205">
 </head>
 <body>
 
@@ -23,6 +23,7 @@
   <button onclick="goTo('alma',this)">Alma 4c</button>
   <button onclick="goTo('ideas',this)">Pomysły</button>
   <button onclick="goTo('play',this)">Graj 💣</button>
+  <button onclick="goTo('titanic',this)">Titanic 🚢</button>
 </nav>
 
 <!-- ADMIN LOCK BUTTON -->
@@ -100,6 +101,13 @@
 <div id="alma" class="page">
   <div class="section-wrap" style="max-width:1200px">
     <iframe class="alma-frame" id="almaFrame" data-src="alma/index.html" title="Alma 4c — plan, notatki i zadania klasy" loading="lazy"></iframe>
+  </div>
+</div>
+
+<!-- ═══ TITANIC ═══ -->
+<div id="titanic" class="page">
+  <div class="section-wrap" style="max-width:max(640px, calc((100vh - 19rem) * 1.5625 + 4rem))">
+    <iframe class="titanic-frame" data-src="titanic/index.html" title="Titanic dostaje np — interaktywna historia Titanica" loading="lazy"></iframe>
   </div>
 </div>
 
@@ -203,6 +211,6 @@
 
 
 
-<script src="assets/js/app.js"></script>
+<script src="assets/js/app.js?v=20261205"></script>
 </body>
 </html>
